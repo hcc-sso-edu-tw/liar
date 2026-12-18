@@ -114,18 +114,41 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .fine[hidden] { display: none; }
 
 /* Lobby */
-.lobby-card { max-width: 620px; text-align: left; }
+.lobby-card { max-width: 720px; text-align: left; }
+.lobby-seats.seats-5, .lobby-seats.seats-6, .lobby-seats.seats-7, .lobby-seats.seats-8 {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 640px) {
+  .lobby-seats.seats-5, .lobby-seats.seats-6 { grid-template-columns: repeat(3, 1fr); }
+  .lobby-seats.seats-7, .lobby-seats.seats-8 { grid-template-columns: repeat(4, 1fr); }
+}
+
 .lobby-card h2 { font-family: Georgia, serif; font-size: 28px; margin-bottom: 16px; }
 .code-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: rgba(0, 0, 0, 0.28); }
 .room-code { font-size: 40px; font-weight: 700; letter-spacing: 0.18em; color: var(--accent-2); font-variant-numeric: tabular-nums; }
 .invite-row { display: flex; gap: 8px; margin: 12px 0 16px; }
 .invite-row input { font-size: 14px; }
 .lobby-seats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+/* Extra table seat positions for 5-8 players */
+.pl.tl { left: 14%; top: 10%; transform: none; }
+.pl.tr { right: 14%; top: 10%; left: auto; transform: none; }
+.pl.bl { left: 8%; bottom: 12%; top: auto; transform: none; }
+.pl.br { right: 8%; bottom: 12%; top: auto; left: auto; transform: none; }
+.pl.mt { top: 6px; left: 50%; transform: translateX(-50%); }
+.pl.ml { left: 6px; top: 42%; transform: none; }
+.pl.mr { right: 6px; top: 42%; left: auto; transform: none; }
+
 .lseat { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); min-height: 74px; transition: border-color 0.2s, background 0.2s; animation: fadeIn 0.3s; }
 .lseat.filled { background: rgba(255, 255, 255, 0.08); }
 .lseat.me { border-color: var(--accent); }
 .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 18px; background: linear-gradient(135deg, #2c7f69, #174c3f); flex: none; border: 2px solid rgba(255, 255, 255, 0.15); }
 .lseat.empty .avatar { background: transparent; border-style: dashed; color: var(--muted); }
+.lseat.cpu { background: rgba(255, 255, 255, 0.05); border-style: solid; }
+.lseat.cpu .avatar { background: rgba(255, 255, 255, 0.08); border: 2px dashed rgba(255, 255, 255, 0.22); color: var(--muted); }
+.lseat.cpu .nm { color: var(--muted); font-weight: 500; }
+/* Ready check sits cleanly on solid avatars; keep it off pure empty open seats */
+.lseat.empty:not(.cpu) .avatar::after { display: none; }
+
 .lseat .meta { min-width: 0; }
 .lseat .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lseat .st { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -759,7 +782,9 @@ button,.btn,.card,.mitem,.msmall,.pick,.sw{touch-action:manipulation;-webkit-tap
 #dlg .confetti{position:absolute;inset:0;z-index:5}
 .lseat.filled{animation:seatIn .45s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes seatIn{from{opacity:0;transform:translateY(10px) scale(.95)}}
-.lseat.ready{animation:readyPulse 2.4s ease-in-out infinite}
+.lseat.ready:not(.cpu){animation:readyPulse 2.4s ease-in-out infinite}
+.lseat.cpu.ready{box-shadow:none;border-color:rgba(79,197,138,.35)}
+
 @keyframes readyPulse{50%{box-shadow:0 0 0 1px rgba(79,197,138,.5),0 0 20px rgba(79,197,138,.28)}}
 .lobby-card,.menu-card{box-shadow:var(--shadow),0 0 0 1px rgba(var(--acc-rgb),.12),0 0 60px -20px rgba(var(--acc-rgb),.25)}
 .room-code{text-shadow:0 0 18px rgba(var(--acc2-rgb),.45)}
@@ -999,7 +1024,9 @@ ${six.map(n=>`<circle ${at(n,78)} r="34" fill="url(#steel)" transform="" stroke=
   boom(bang){Audio_.play(bang?'bang':'empty')}
 };
 const Store={get(k,d){try{return JSON.parse(localStorage.getItem('lb_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lb_'+k,JSON.stringify(v))}catch{}}};
-const settings=Store.get('settings',{sound:true,calm:false,avatar:0,diff:'Normal',name:''});
+const settings=Store.get('settings',{sound:true,calm:false,avatar:0,diff:'Normal',name:'',tableSize:4,chambers:6});
+if(![2,3,4,5,6,7,8].includes(settings.tableSize|0))settings.tableSize=4;
+if(![3,4,5,6].includes(settings.chambers|0))settings.chambers=6;
 
 const toast=(msg,type='')=>{const box=$('toasts'),t=document.createElement('div');t.className='toast '+type;t.textContent=msg;box.append(t);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>t.remove(),type==='error'?4500:2800)};
 const burst=(el,color='#e4574f',n=14)=>{if(settings.calm||!el||!el.animate)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;for(let k=0;k<n;k++){const d=document.createElement('i');d.style.cssText=`position:fixed;z-index:90;left:${x}px;top:${y}px;width:7px;height:7px;border-radius:50%;background:${color};pointer-events:none`;document.body.append(d);const a=Math.random()*6.28,dist=40+Math.random()*70;d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*dist}px),calc(-50% + ${Math.sin(a)*dist}px)) scale(.2)`,opacity:0}],{duration:700+Math.random()*400,easing:'ease-out'}).onfinish=()=>d.remove()}};
@@ -1008,18 +1035,20 @@ const RANKS=['King','Queen','Ace','Joker'];
 const cleanCard=c=>c&&RANKS.includes(c.rank)&&Number.isInteger(c.id)?{id:c.id,rank:c.rank}:{};
 /* Validate a state snapshot received from the host before it touches the DOM */
 function cleanState(s,spec){
-  if(!s||typeof s!=='object'||!Array.isArray(s.players)||s.players.length!==4||!['King','Queen','Ace'].includes(s.target))return null;
-  const cur=s.current|0;if(cur<0||cur>3)return null;
-  const l=s.last,last=l&&Array.isArray(l.cards)&&Number.isInteger(l.by)&&l.by>=0&&l.by<4?{by:l.by,cards:l.cards.slice(0,3).map(cleanCard)}:null;
-  return{gid:cleanName(s.gid,12),no:s.no|0,tid:s.tid|0,target:s.target,pile:Math.max(0,Math.min(20,s.pile|0)),busy:!!s.busy,msg:cleanName(s.msg,120),reveal:s.reveal==null?null:Math.max(0,Math.min(3,s.reveal|0)),current:cur,last,
+  if(!s||typeof s!=='object'||!Array.isArray(s.players))return null;
+  const np=s.players.length;if(np<2||np>8||!['King','Queen','Ace'].includes(s.target))return null;
+  const cur=s.current|0;if(cur<0||cur>=np)return null;
+  const l=s.last,last=l&&Array.isArray(l.cards)&&Number.isInteger(l.by)&&l.by>=0&&l.by<np?{by:l.by,cards:l.cards.slice(0,3).map(cleanCard)}:null;
+  return{gid:cleanName(s.gid,12),no:s.no|0,tid:s.tid|0,target:s.target,pile:Math.max(0,Math.min(40,s.pile|0)),busy:!!s.busy,msg:cleanName(s.msg,120),reveal:s.reveal==null?null:Math.max(0,Math.min(3,s.reveal|0)),current:cur,chambers:Math.max(3,Math.min(6,(s.chambers|0)||6)),last,
     players:s.players.map((p,j)=>({name:cleanName(p&&p.name,16)||'Player',look:((p&&p.look)|0)&3,alive:!!(p&&p.alive),away:!!(p&&p.away),shots:Math.max(0,Math.min(6,(p&&p.shots)|0)),
       hand:Array.isArray(p&&p.hand)?p.hand.slice(0,5).map(cleanCard).filter(c=>j||spec||c.rank):[]}))};
 }
 function cleanSum(s){
-  if(!s||typeof s!=='object'||!Array.isArray(s.players)||s.players.length!==4)return null;
+  if(!s||typeof s!=='object'||!Array.isArray(s.players))return null;
+  const np=s.players.length;if(np<2||np>8)return null;
   const n=(v,a,b)=>Math.max(a,Math.min(b,v|0));
-  return{gid:cleanName(s.gid,12),rounds:n(s.rounds,0,99),diff:['Easy','Normal','Hard'].includes(s.diff)?s.diff:'Normal',dur:n(s.dur,0,86400),outs:n(s.outs,0,3),mode:'guest',
-    players:s.players.map(p=>({name:cleanName(p&&p.name,16)||'Player',look:n(p&&p.look,0,3),human:!!(p&&p.human),lv:n(p&&p.lv,0,99),alive:!!(p&&p.alive),rank:n(p&&p.rank,1,4),out:n(p&&p.out,0,99),shots:n(p&&p.shots,0,6),bluffOk:n(p&&p.bluffOk,0,99),callOk:n(p&&p.callOk,0,99),callBad:n(p&&p.callBad,0,99),caught:n(p&&p.caught,0,99)}))};
+  return{gid:cleanName(s.gid,12),rounds:n(s.rounds,0,99),diff:['Easy','Normal','Hard'].includes(s.diff)?s.diff:'Normal',chambers:n(s.chambers,3,6)||6,dur:n(s.dur,0,86400),outs:n(s.outs,0,np-1),mode:'guest',
+    players:s.players.map(p=>({name:cleanName(p&&p.name,16)||'Player',look:n(p&&p.look,0,3),human:!!(p&&p.human),lv:n(p&&p.lv,0,99),alive:!!(p&&p.alive),rank:n(p&&p.rank,1,np),out:n(p&&p.out,0,99),shots:n(p&&p.shots,0,6),bluffOk:n(p&&p.bluffOk,0,99),callOk:n(p&&p.callOk,0,99),callBad:n(p&&p.callBad,0,99),caught:n(p&&p.caught,0,99)}))};
 }
 const Audio_={ctx:null,
   c(){if(!settings.sound)return null;try{const c=this.ctx??=new (window.AudioContext||window.webkitAudioContext)();if(c.state==='suspended')Promise.resolve(c.resume()).catch(()=>{});return c}catch{return null}},
@@ -1056,26 +1085,60 @@ const front=r=>{const s=`<svg class="suit" viewBox="0 0 20 20" fill="currentColo
 const BACK=`<svg viewBox="0 0 100 140" fill="none" stroke="#d9b45a"><rect x="7" y="7" width="86" height="126" rx="5"/><path d="M50 14L88 70 50 126 12 70z"/><circle cx="50" cy="70" r="22" fill="#2a080d"/><text x="50" y="78" text-anchor="middle" font-size="22" fill="#ecd18a" stroke="none">LB</text></svg>`;
 
 const Deck={
-  build(){let id=0;return [['King',6],['Queen',6],['Ace',6],['Joker',2]].flatMap(([rank,n])=>Array.from({length:n},()=>({id:id++,rank})))},
+  /* Build a deck large enough for nPlayers * 5 cards (max 40 in play). Composition scales with table size. */
+  build(nPlayers){
+    const n=Math.max(2,Math.min(8,nPlayers|0||4));
+    const need=Math.min(40,n*5);
+    /* Base 4-player deck is 20 cards (6/6/6/2). Scale ranks so total >= need, cap total at 40. */
+    let k=Math.max(2,Math.ceil(6*n/4)), q=Math.max(2,Math.ceil(6*n/4)), a=Math.max(2,Math.ceil(6*n/4)), j=Math.max(1,Math.ceil(2*n/4));
+    while(k+q+a+j>40){if(j>1)j--;else if(k>2)k--;else if(q>2)q--;else if(a>2)a--;else break;}
+    while(k+q+a+j<need){if(k<=q&&k<=a)k++;else if(q<=a)q++;else a++;}
+    let id=0;
+    return [['King',k],['Queen',q],['Ace',a],['Joker',j]].flatMap(([rank,c])=>Array.from({length:c},()=>({id:id++,rank})));
+  },
   shuffle(d){for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
 };
 
 let state=null;
 const bump=k=>{const s=Store.get('stats',{});s[k]=(s[k]||0)+1;Store.set('stats',s)};
-/* temper: bluff = chance to lie with a true card in hand, nerve = suspicion needed to call */
-const AI=[null,{bluff:.15,nerve:.66},{bluff:.45,nerve:.48},{bluff:.28,nerve:.57}];
+/* AI temper by seat index (1..7 for CPU). bluff = chance to lie when holding a true card; nerve = suspicion threshold to call LIAR. */
+const AI_BASE=[{bluff:.15,nerve:.66},{bluff:.45,nerve:.48},{bluff:.28,nerve:.57},{bluff:.35,nerve:.52},{bluff:.22,nerve:.60},{bluff:.40,nerve:.45},{bluff:.30,nerve:.55}];
+const AI_for=i=>AI_BASE[(Math.max(1,i)-1)%AI_BASE.length];
 const ok=(c,t)=>c.rank===t||c.rank==='Joker';
 const pick=a=>a[Math.random()*a.length|0];
 const wait=async(ms,s)=>{do{await new Promise(r=>setTimeout(r,ms));ms=200}while(state===s&&!s.online&&$('dlg').open);return state===s};
+const CPU_NAMES=['Victor','Scarlett','Mr. Black','Nina','Omar','Lila','Rex','Jade'];
+const seatPos=n=>{
+  /* Map relative seat index (0 = local player) to CSS position class for up to 8 seats. */
+  if(n<=4)return ['bottom','left','top','right'];
+  if(n===5)return ['bottom','bl','top','tr','right'];
+  if(n===6)return ['bottom','bl','tl','top','tr','right'];
+  if(n===7)return ['bottom','bl','tl','mt','tr','br','right'];
+  return ['bottom','bl','ml','tl','mt','tr','mr','br'];
+};
 const Game={
   start(){
-    const names=[$('name-input').value.trim()||'Stranger','Victor','Scarlett','Mr. Black'],looks=[settings.avatar,3,1,2];
-    state={gid:Math.random().toString(36).slice(2,8),t0:Date.now(),out:[],st:[0,1,2,3].map(()=>({bluffOk:0,callOk:0,callBad:0,caught:0})),difficulty:settings.diff,selected:new Set(),players:names.map((name,i)=>({name,look:looks[i],human:i===0,lv:0,alive:true,shots:0,bullet:1+(Math.random()*6|0),lies:0,shown:0,hand:[]}))};
-    state.online=Net.role==='host';state.players[0].lv=Profile.level(Profile.get().xp).L;Net.conns.forEach(g=>{g.rematch=false;const p=state.players[g.seat];if(p)Object.assign(p,{human:true,lv:g.lv|0,name:g.name,look:g.look,remote:!!g.c&&!g.away&&!g.gone,away:!!g.away&&!g.gone})});UI._sig='';bump('Total games');UI.show('game');this.round(Math.random()*4|0);
+    const size=Math.max(2,Math.min(8,settings.tableSize|0||4));
+    const cpuNames=CPU_NAMES.slice();
+    const names=[$('name-input').value.trim()||'Stranger'];
+    const looks=[settings.avatar];
+    while(names.length<size){names.push(cpuNames.shift()||('CPU '+(names.length+1)));looks.push(names.length%4);}
+    const chambers=Math.max(3,Math.min(6,settings.chambers|0||6));
+    state={gid:Math.random().toString(36).slice(2,8),t0:Date.now(),out:[],st:Array.from({length:size},()=>({bluffOk:0,callOk:0,callBad:0,caught:0})),difficulty:settings.diff,selected:new Set(),tableSize:size,chambers,
+      players:names.map((name,i)=>({name,look:looks[i]&3,human:i===0,lv:0,alive:true,shots:0,bullet:1+(Math.random()*chambers|0),lies:0,shown:0,hand:[]}))};
+    state.online=Net.role==='host';state.players[0].lv=Profile.level(Profile.get().xp).L;
+    if(Net.role==='host'){
+      /* Assign human guests to seats; remaining seats stay CPU. */
+      Net.conns.forEach(g=>{g.rematch=false;});
+      const humans=Net.conns.filter(g=>g.c&&!g.gone).slice(0,size-1);
+      humans.forEach((g,i)=>{g.seat=i+1;const p=state.players[g.seat];if(p)Object.assign(p,{human:true,lv:g.lv|0,name:g.name,look:g.look,remote:!!g.c&&!g.away&&!g.gone,away:!!g.away&&!g.gone});});
+    }
+    UI._sig='';bump('Total games');UI.show('game');this.round(Math.random()*size|0);
   },
   async round(first){
-    const s=state,d=Deck.shuffle(Deck.build());
-    s.players.forEach(p=>p.hand=p.alive?d.splice(0,5):[]);
+    const s=state,n=s.players.length,d=Deck.shuffle(Deck.build(n));
+    /* Deal exactly 5 cards per alive player; total in play <= 40. */
+    s.players.forEach(p=>{p.hand=p.alive?d.splice(0,5):[]});
     Object.assign(s,{target:pick(['King','Queen','Ace']),last:null,reveal:null,pile:0,busy:false,msg:'New round.',deal:true,fresh:false,flipped:0,no:(s.no||0)+1});
     s.selected.clear();
     s.busy=true;
@@ -1084,7 +1147,7 @@ const Game={
     Net.fx('hide');s.busy=false;
     this.turn(s.players[first].alive?first:this.next(first));
   },
-  next(i){const P=state.players;for(let k=1;k<=3;k++){const j=(i+k)%4;if(P[j].alive&&P[j].hand.length)return j}if(state.last)for(let k=1;k<=3;k++){const j=(i+k)%4;if(P[j].alive)return j}return i},
+  next(i){const P=state.players,n=P.length;for(let k=1;k<=n;k++){const j=(i+k)%n;if(P[j].alive&&P[j].hand.length)return j}if(state.last)for(let k=1;k<=n;k++){const j=(i+k)%n;if(P[j].alive)return j}return i},
   forced(){const s=state;return !!s.last&&(!s.players[s.current].hand.length||s.players.every((p,i)=>i===s.current||!p.hand.length))},
   async turn(i){
     const s=state;s.current=i;const tid=s.tid=(s.tid|0)+1;UI.table();UI.hand();
@@ -1099,12 +1162,12 @@ const Game={
     if(n>left)return true;
     let x=n/left*1.2+.12+Math.random()*.2;
     if(!who.hand.length)x+=.12;
-    if(s.difficulty==='Hard'){x+=((who.lies+1)/(who.shown+2)-.5)*.6;x-=(1/(6-me.shots)-.25)*.25}
-    return x>AI[i].nerve;
+    if(s.difficulty==='Hard'){const ch=s.chambers||6;x+=((who.lies+1)/(who.shown+2)-.5)*.6;x-=(1/(Math.max(1,ch-me.shots))-.25)*.25}
+    return x>AI_for(i).nerve;
   },
   choose(i){
     const s=state,h=s.players[i].hand,good=h.filter(c=>ok(c,s.target)),bad=h.filter(c=>!ok(c,s.target));
-    let rate=AI[i].bluff;
+    let rate=AI_for(i).bluff;
     if(s.difficulty==='Easy')rate=.5;
     if(s.difficulty==='Hard')rate*=1-s.players[i].shots/8;
     const lie=bad.length&&(!good.length||Math.random()<rate),from=Deck.shuffle(lie?[...bad]:[...good]);
@@ -1135,7 +1198,8 @@ const Game={
     if(bang){p.alive=false;p.hand=[];s.out.push({seat:loser,round:s.no})}
     s.msg=bang?`Bang. ${p.name} is out.`:`Click. ${p.name} survives.`;
     Net.fx('result',bang,s.msg);
-    const r=1+(Math.random()*3|0);if(s.players[r].alive&&!s.players[r].remote)Net.emote(r,pick(EMO_R));
+    const aliveAi=s.players.map((p,idx)=>idx).filter(idx=>idx&&s.players[idx].alive&&!s.players[idx].remote&&!s.players[idx].human);
+    if(aliveAi.length)Net.emote(pick(aliveAi),pick(EMO_R));
     if(!await wait(1800,s))return;
     Net.fx('hide');
     UI.table();UI.hand();
@@ -1147,11 +1211,11 @@ const Game={
   summary(){
     const s=state,P=s.players,win=P.findIndex(p=>p.alive),order=[win,...s.out.map(o=>o.seat).reverse()],rank=[],outR=[];
     order.forEach((seat,r)=>rank[seat]=r+1);s.out.forEach(o=>outR[o.seat]=o.round);
-    return{gid:s.gid,rounds:s.no,diff:s.difficulty,dur:Math.max(0,Math.round((Date.now()-s.t0)/1000)),outs:s.out.length,mode:s.online?'host':'solo',
-      players:P.map((p,i)=>({name:p.name,look:p.look,human:!!p.human,lv:p.lv|0,alive:p.alive,rank:rank[i]||4,out:outR[i]|0,shots:p.shots,...s.st[i]}))};
+    return{gid:s.gid,rounds:s.no,diff:s.difficulty,chambers:s.chambers||6,dur:Math.max(0,Math.round((Date.now()-s.t0)/1000)),outs:s.out.length,mode:s.online?'host':'solo',
+      players:P.map((p,i)=>({name:p.name,look:p.look,human:!!p.human,lv:p.lv|0,alive:p.alive,rank:rank[i]||P.length,out:outR[i]|0,shots:p.shots,...s.st[i]}))};
   },
   aiGG(){
-    const s=state,ai=[1,2,3].filter(i=>!s.players[i].human);if(!ai.length)return;
+    const s=state,ai=s.players.map((p,i)=>i).filter(i=>i&&!s.players[i].human);if(!ai.length)return;
     const k=pick(ai),won=s.final.players[0].rank===1;
     setTimeout(()=>{if(state===s&&s.final)Net.emote(k,pick(won?['🤝 GG','👏 Well played','😭 Unlucky']:['😎 Too easy','🤝 GG','🔥 Bring it']))},1700);
   },
@@ -1168,7 +1232,7 @@ const Game={
 const UI={
   show(id){for(const s of ['menu','lobby','game'])$('screen-'+s).classList.toggle('active',s===id);document.body.classList.toggle('on-menu',id==='menu');$('picker').classList.remove('open')},
   table(){
-    const s=state,l=s.last,n=l?l.cards.length:0,fresh=s.fresh,red=r=>r==='Queen'||r==='Joker'?' red':'',POS=['bottom','left','top','right'];
+    const s=state,l=s.last,n=l?l.cards.length:0,fresh=s.fresh,red=r=>r==='Queen'||r==='Joker'?' red':'';
     s.fresh=false;
     const sig=[s.gid,s.no,s.tid,s.pile,s.deal,s.target,s.busy,s.current,s.reveal,fresh,l?l.by+':'+l.cards.map((c,k)=>s.reveal!==null&&k<s.reveal?c.rank:'-').join(','):'',s.players.map(p=>[p.name,p.look,p.alive,p.shots,p.hand.length,p.away].join('~')).join('|')].join('/');
     if(sig===this._sig)return;this._sig=sig;
@@ -1177,16 +1241,20 @@ const UI={
     const mineT=s.current===0&&!s.busy&&s.players[0].alive&&!s.spec;if(mineT&&!this._mine)Audio_.play('turn');this._mine=mineT;
     const pv=this._prev&&this._prev.gid===s.gid?this._prev:null,ko=i=>!!pv&&pv.a[i]&&!s.players[i].alive,hurt=i=>!!pv&&s.players[i].shots>pv.sh[i];
     this._prev={gid:s.gid,a:s.players.map(p=>p.alive),sh:s.players.map(p=>p.shots)};
-    const dealing=!!s.deal,pile=s.pile|0,thinking=i=>i===s.current&&!s.busy&&s.players[i].alive?(s.players[i].remote?'Choosing…':'Thinking…'):'';
+    const dealing=!!s.deal,pile=s.pile|0,np=s.players.length,POS=seatPos(np);
+    const thinking=i=>i===s.current&&!s.busy&&s.players[i].alive?(s.players[i].remote?'Choosing…':'Thinking…'):'';
     $('round').textContent=s.no;$('target').textContent=s.target;$('turn').textContent=s.busy?(s.last?'Challenge!':'Dealing…'):(s.current||s.spec)?`${s.players[s.current].name}’s turn`:'Your turn';
-    const badge=i=>{const p=s.players[i];return `<div class="badge${ko(i)?' ko':''}${hurt(i)?' hurt':''}"><span class="dot"></span>${face(p.look)}<span class="pname" data-n="${i}"></span><span class="pscore">${p.alive?`${p.shots}/6${p.away?' ⏳':''}`:'Out'}</span></div>`};
+    const badge=i=>{const p=s.players[i];return `<div class="badge${ko(i)?' ko':''}${hurt(i)?' hurt':''}"><span class="dot"></span>${face(p.look)}<span class="pname" data-n="${i}"></span><span class="pscore">${p.alive?`${p.shots}/${s.chambers||6}${p.away?' ⏳':''}`:'Out'}</span></div>`};
     const cls=i=>`pl ${POS[i]}${i===s.current&&!s.busy?' turn':''}${s.players[i].alive?'':' offline'}`;
+    const enterDir=pos=>({bottom:'bottom',top:'top',mt:'top',left:'left',ml:'left',bl:'left',tl:'left',right:'right',mr:'right',br:'right',tr:'right'}[pos]||'bottom');
     /* Face-down cards carry no rank in the DOM */
-    const played=(l?l.cards:[]).map((c,k)=>{const up=s.reveal!==null&&k<s.reveal&&!!c.rank,anim=up?(k>=s.flipped?' flip':''):(fresh?' enter-'+POS[l.by]:'');
+    const played=(l?l.cards:[]).map((c,k)=>{const up=s.reveal!==null&&k<s.reveal&&!!c.rank,anim=up?(k>=s.flipped?' flip':''):(fresh?' enter-'+enterDir(POS[l.by]):'');
       return `<div class="card${up?red(c.rank)+(ok(c,s.target)?'':' lie'):' back'}${anim}" style="left:${(k-(n-1)/2)*34}%;--rot:${(k-(n-1)/2)*8}deg">${up?front(c.rank):''}</div>`}).join('');
     s.flipped=s.reveal||0;
-    $('table').innerHTML=[2,1,3].map(i=>`<div class="${cls(i)}">${badge(i)}<div class="pstate">${thinking(i)}</div><div class="backs${i===2?'':' vertical'}">${Array.from({length:s.players[i].hand.length},(_,k)=>`<div class="card back${dealing?' deal':''}" style="--i:${k}"></div>`).join('')}</div></div>`).join('')
-      +`<div class="trick" id="trick">${l?`<div class="slot s-${POS[l.by]}">${played}</div>`:''}</div>`;
+    const others=Array.from({length:np},(_,i)=>i).filter(i=>i!==0);
+    const slotClass=pos=>({bottom:'s-bottom',top:'s-top',mt:'s-top',left:'s-left',ml:'s-left',bl:'s-left',tl:'s-left',right:'s-right',mr:'s-right',br:'s-right',tr:'s-right'}[pos]||'s-bottom');
+    $('table').innerHTML=others.map(i=>`<div class="${cls(i)}">${badge(i)}<div class="pstate">${thinking(i)}</div><div class="backs${['top','mt'].includes(POS[i])?'':' vertical'}">${Array.from({length:s.players[i].hand.length},(_,k)=>`<div class="card back${dealing?' deal':''}" style="--i:${k}"></div>`).join('')}</div></div>`).join('')
+      +`<div class="trick" id="trick">${l?`<div class="slot ${slotClass(POS[l.by])}">${played}</div>`:''}</div>`;
     $('table').insertAdjacentHTML('beforeend',pile?`<div class="pile" title="Cards played earlier this round"><div class="card back"></div><div class="card back"></div><span class="pile-n">${pile}</span></div>`:'');
     $('pl-bottom').className=cls(0);$('pl-bottom').innerHTML=badge(0);
     document.querySelectorAll('[data-n]').forEach(e=>e.textContent=s.players[e.dataset.n].name);
@@ -1229,14 +1297,14 @@ Object.assign(FX,{
     host.append(c);setTimeout(()=>c.remove(),4200);
   },
   intro(no,t){Audio_.play('deal');this.show(`<p class="chip">Round ${+no}</p><div class="card${t==='Queen'?' red':''}">${front(t)}</div><h2>This round: ${t}s</h2>`)},
-  aim(name,k){Audio_.play('spin');this.show(`${this.gun(k)}<h2></h2><p></p>`);$('fx').querySelector('h2').textContent=`${name} pulls the trigger…`;$('fx').querySelector('p').textContent=`Shot ${k+1} of 6`},
+  aim(name,k){Audio_.play('spin');const ch=(state&&state.chambers)||6;this.show(`${this.gun(Math.min(k,5))}<h2></h2><p></p>`);$('fx').querySelector('h2').textContent=`${name} pulls the trigger…`;$('fx').querySelector('p').textContent=`Shot ${k+1} of ${ch}`},
   result(bang,msg){const f=$('fx');if(!f.querySelector('h2'))return;f.className=bang?'bang':'click';f.querySelector('h2').textContent=bang?'BANG!':'Click.';f.querySelector('p').textContent=msg;this.boom(bang)},
   over(sum,rec){
     const me=sum.players[0],spec=!!sum.spec,won=!spec&&me.rank===1,mp=!!Net.role,host=Net.role!=='guest';
     Audio_.play(spec?'ui':won?'win':'lose');
-    const medal=['🥇','🥈','🥉','4th'],order=[0,1,2,3].sort((a,b)=>sum.players[a].rank-sum.players[b].rank),w=sum.players[order[0]];
+    const medal=['🥇','🥈','🥉','4th','5th','6th','7th','8th'],order=sum.players.map((_,i)=>i).sort((a,b)=>sum.players[a].rank-sum.players[b].rank),w=sum.players[order[0]];
     const rows=order.map(j=>{const p=sum.players[j],you=j===0&&!spec;
-      return `<tr class="${you?'me':''}${p.rank===1?' first':''}"><td>${medal[p.rank-1]||p.rank}</td><td class="pn"><span class="mini">${face(p.look)}</span><span>${esc(p.name)}${you?' <small>(you)</small>':''}${p.human?'':' <small>CPU</small>'}</span></td><td>${p.rank===1?'Survived':`Out in round ${p.out}`}</td><td>${p.shots}/6</td><td>${p.bluffOk}</td><td>${p.callOk}</td></tr>`}).join('');
+      return `<tr class="${you?'me':''}${p.rank===1?' first':''}"><td>${medal[p.rank-1]||p.rank}</td><td class="pn"><span class="mini">${face(p.look)}</span><span>${esc(p.name)}${you?' <small>(you)</small>':''}${p.human?'':' <small>CPU</small>'}</span></td><td>${p.rank===1?'Survived':`Out in round ${p.out}`}</td><td>${p.shots}/${sum.chambers||6}</td><td>${p.bluffOk}</td><td>${p.callOk}</td></tr>`}).join('');
     const tot=k=>sum.players.reduce((a,p)=>a+p[k],0),stat=(k,v)=>`<div class="pcell"><b>${v}</b><span>${k}</span></div>`;
     const xp=rec?`<div class="xpbox"><div class="xprow"><b>+${rec.gain} XP</b><span>Level ${rec.lv.L} · ${Profile.title(rec.lv.L)}</span><span>${rec.streak>1?'🔥 '+rec.streak+' win streak':''}</span></div><div class="xpbar"><i style="width:${rec.lv.pct}%"></i></div>${rec.unlocked.length?`<div class="newach">${rec.unlocked.map(a=>`<span>${a.icon} ${esc(a.name)}</span>`).join('')}</div>`:''}</div>`:'';
     const react=spec?'':['🤝 GG','👏 Well played','😭 Unlucky'].map(e=>`<button class="btn small" data-emo="${e}" type="button">${e}</button>`).join('');
@@ -1257,7 +1325,7 @@ Object.assign(FX,{
 const bubble=(i,e)=>{const feed=$('rfeed');if(feed&&state&&state.players[i]){const d=document.createElement('div');d.textContent=`${state.players[i].name}: ${e}`;feed.append(d);while(feed.children.length>5)feed.firstChild.remove()}const el=document.querySelector(`[data-n="${i}"]`);if(!el||!$('screen-game').classList.contains('active'))return;const r=el.closest('.badge').getBoundingClientRect(),b=document.createElement('div');b.className='emo';b.textContent=e;b.style.left=r.left+r.width/2+'px';b.style.top=Math.max(24,i?r.bottom+10:r.top-20)+'px';document.body.append(b);setTimeout(()=>b.remove(),2200)};
 const tx=(g,m)=>{try{if(g.c&&g.c.open){g.c.send(m);return true}}catch{}return false};
 const FXARGS={intro:a=>[Math.max(1,a[0]|0),['King','Queen','Ace'].includes(a[1])?a[1]:'King'],aim:a=>[cleanName(a[0],20),Math.max(0,Math.min(5,a[1]|0))],result:a=>[!!a[0],cleanName(a[1],80)],hide:()=>[],callout:a=>[cleanName(a[0],60),cleanName(a[1],20)]};
-const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,seq:0,lastSeq:0,specs:[],spec:false,overGid:'',countedGid:'',watch:0,retrying:false,joined:false,seen:0,sid:'',pid:'',hbT:0,retryT:0,openT:0,wasLost:false,rs:0,seats:[],you:0,diff:'Normal',
+const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,seq:0,lastSeq:0,specs:[],spec:false,overGid:'',countedGid:'',watch:0,retrying:false,joined:false,seen:0,sid:'',pid:'',hbT:0,retryT:0,openT:0,wasLost:false,rs:0,seats:[],you:0,diff:'Normal',tableSize:4,
   /* ---- status chip: '' hides it, otherwise online / connecting / offline ---- */
   setConn(kind,text){const c=$('conn');c.hidden=!kind;c.className='conn '+(kind||'');$('conn-text').textContent=text||'';if(state&&$('screen-game').classList.contains('active'))UI.update()},
   cid(){try{let v=sessionStorage.getItem('lb_cid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('lb_cid',v)}return v}catch{return this._cid??=Math.random().toString(36).slice(2)+Date.now().toString(36)}},
@@ -1314,34 +1382,53 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
   lobby(back){
     UI.show('lobby');
     if(this.role==='host'){
-      this.seats=[{name:$('name-input').value.trim()||'Host',host:true,ready:true},...this.conns.map(g=>({name:g.name,ready:g.ready}))];
-      this.diff=settings.diff;
-      this.conns.forEach((g,i)=>tx(g,{t:'lobby',seq:++this.seq,seats:this.seats,diff:this.diff,you:i+1,watch:this.specs.length,back:!!back}));
-      this.specs.forEach(g=>tx(g,{t:'lobby',seq:++this.seq,seats:this.seats,diff:this.diff,you:-1,watch:this.specs.length,back:false}));
+      const size=Math.max(2,Math.min(8,settings.tableSize|0||4));
+      this.tableSize=size;
+      this.seats=[{name:$('name-input').value.trim()||'Host',host:true,ready:true,cpu:false},...this.conns.map(g=>({name:g.name,ready:g.ready,cpu:false}))];
+      while(this.seats.length<size)this.seats.push({name:'Computer',ready:true,cpu:true});
+      this.seats=this.seats.slice(0,size);
+      this.diff=settings.diff;this.chambers=Math.max(3,Math.min(6,settings.chambers|0||6));
+      this.conns.forEach((g,i)=>tx(g,{t:'lobby',seq:++this.seq,seats:this.seats,diff:this.diff,tableSize:size,chambers:this.chambers,you:i+1,watch:this.specs.length,back:!!back}));
+      this.specs.forEach(g=>tx(g,{t:'lobby',seq:++this.seq,seats:this.seats,diff:this.diff,tableSize:size,chambers:this.chambers,you:-1,watch:this.specs.length,back:false}));
     }
     this.render();
   },
   render(){
     const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e},host=this.role==='host';
+    const size=Math.max(2,Math.min(8,(this.tableSize|0)||(this.seats&&this.seats.length)||settings.tableSize||4));
     $('lobby-code').textContent=this.code;$('invite-link').value=location.href.split(/[?#]/)[0]+'?room='+this.code;
-    $('lobby-seats').replaceChildren(...[0,1,2,3].map(i=>{
-      const s=this.seats[i],d=el('div','lseat'+(s?' filled':' empty')+(s&&i===this.you?' me':'')+(s&&s.ready?' ready':'')),meta=el('div','meta'),tags=el('div','st');
-      if(s){if(s.host)tags.append(el('span','tag host','Host'));tags.append(el('span','tag'+(s.ready?' ready':''),s.ready?'Ready':'Not ready'))}else tags.append(el('span','tag','Open seat'));
-      meta.append(el('div','nm',s?s.name+(i===this.you?' (you)':''):'Empty seat'),tags);
-      d.append(el('div','avatar',s?([...s.name][0]||'?').toUpperCase():String(i+1)),meta);return d;
+    const seatBox=$('lobby-seats');
+    seatBox.className='lobby-seats seats-'+size;
+    seatBox.replaceChildren(...Array.from({length:size},(_,i)=>{
+      const s=this.seats[i];
+      let cls='lseat';
+      if(!s) cls+=' empty';
+      else if(s.cpu) cls+=' filled cpu ready';
+      else { cls+=' filled'; if(i===this.you) cls+=' me'; if(s.ready) cls+=' ready'; }
+      const d=el('div',cls),meta=el('div','meta'),tags=el('div','st');
+      if(s&&s.cpu){tags.append(el('span','tag','CPU'));tags.append(el('span','tag ready','Ready'));}
+      else if(s){if(s.host)tags.append(el('span','tag host','Host'));tags.append(el('span','tag'+(s.ready?' ready':''),s.ready?'Ready':'Not ready'))}
+      else tags.append(el('span','tag','Open seat'));
+      const label=!s?'Empty seat':(s.cpu?'Computer':s.name)+(i===this.you?' (you)':'');
+      meta.append(el('div','nm',label),tags);
+      const av=el('div','avatar',s&&!s.cpu?([...s.name][0]||'?').toUpperCase():(s&&s.cpu?'C':String(i+1)));
+      d.append(av,meta);return d;
     }));
-    const n=this.seats.length,ready=this.seats.filter(s=>s.ready).length;
-    $('lobby-summary').innerHTML=`<span><b>${n}/4</b> seated</span><span><b>${n}/4</b> online</span><span><b>${ready}/4</b> ready</span>${(host?this.specs.length:this.watch)?`<span><b>${host?this.specs.length:this.watch}</b> watching</span>`:''}`;
-    $('lobby-rules').textContent=`Last one standing wins · Computer: ${['Easy','Normal','Hard'].includes(this.diff)?this.diff:'Normal'}`;
-    $('lobby-hint').textContent=this.spec?'You are watching this room. The game appears when it starts.':!n?'Connecting to the room…':ready<n?'Waiting for everyone to be ready.':host?'Empty seats will be played by the computer.':'Waiting for the host to start.';
+    const humans=this.seats.filter(s=>s&&!s.cpu).length,ready=this.seats.filter(s=>s&&s.ready).length,cpus=this.seats.filter(s=>s&&s.cpu).length;
+    $('lobby-summary').innerHTML=`<span><b>${humans}/${size}</b> humans</span><span><b>${cpus}</b> CPU</span><span><b>${ready}/${size}</b> ready</span>${(host?this.specs.length:this.watch)?`<span><b>${host?this.specs.length:this.watch}</b> watching</span>`:''}`;
+    const ch=Math.max(3,Math.min(6,(this.chambers|0)||settings.chambers||6));
+    $('lobby-rules').textContent=`Table size: ${size} · Chambers: ${ch} · Last one standing wins · Computer: ${['Easy','Normal','Hard'].includes(this.diff)?this.diff:'Normal'}`;
+    $('lobby-hint').textContent=this.spec?'You are watching this room. The game appears when it starts.':!this.seats.length?'Connecting to the room…':ready<size&&humans<size?'Waiting for players to join or host to start (empty seats play as CPU).':ready<humans?'Waiting for everyone to be ready.':host?'Empty seats will be played by the computer. Press Start when ready.':'Waiting for the host to start.';
     $('btn-ready').hidden=host||this.spec;$('btn-ready').textContent=this.seats[this.you]?.ready?'Not Ready':'Ready';
     for(const id of ['btn-start','btn-opts-lobby','btn-close-room','host-note'])$(id).hidden=!host;
-    $('btn-leave-lobby').hidden=host;$('btn-start').disabled=ready<n||this.conns.some(g=>!g.c||!g.c.open);$('btn-share-link').hidden=!navigator.share;
+    $('btn-leave-lobby').hidden=host;$('btn-start').disabled=host&&(this.conns.some(g=>g.c&&g.c.open&&!g.ready)||this.conns.some(g=>g.ready&&(!g.c||!g.c.open)));$('btn-share-link').hidden=!navigator.share;
   },
   go(){
     if(this.role!=='host'||!this.inLobby)return;
-    if(this.conns.some(g=>!g.ready||!g.c||!g.c.open)){toast('Everyone must be connected and ready.','error');return}
-    this.conns.forEach((g,i)=>g.seat=i+1);this.inLobby=false;Game.start();
+    const size=Math.max(2,Math.min(8,settings.tableSize|0||4));
+    if(this.conns.some(g=>g.c&&g.c.open&&!g.ready)){toast('Connected players must be ready.','error');return}
+    if(this.conns.some(g=>g.ready&&(!g.c||!g.c.open))){toast('A ready player is disconnected. Wait or remove them.','error');return}
+    this.tableSize=size;this.inLobby=false;Game.start();
   },
   hello(c,m){
     const name=cleanName(m.name,14)||'Guest',look=(m.look|0)&3,lv=Math.max(0,Math.min(99,m.lv|0)),cid=/^[\w-]{6,40}$/.test(m.cid||'')?m.cid:'',spec=!!m.spec;
@@ -1363,7 +1450,8 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
       if(this.inLobby){g.name=name;g.look=look;g.lv=lv}
       if(old&&old!==c)try{old.close()}catch{}
     }else{
-      if(!this.inLobby||!cid||this.conns.length>=3)return refuse();
+      const maxGuests=Math.max(1,Math.min(7,(settings.tableSize|0||4)-1));
+      if(!this.inLobby||!cid||this.conns.length>=maxGuests)return refuse();
       g={c,cid,name,look,lv,ready:false,seen:Date.now(),last:'',w:0,n:0,rs:0,rematch:false};this.conns.push(g);
     }
     tx(g,{t:'welcome',sid:this.sid,you:g.seat||this.conns.indexOf(g)+1});
@@ -1425,7 +1513,7 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
     if(s.current===g.seat&&!s.busy)Game.turn(g.seat);else UI.table();
   },
   send(m){[...this.conns,...this.specs].forEach(g=>tx(g,m))},
-  sendOver(g){const s=state;if(!s||!s.final)return;const k=g.spec?0:g.seat,f=s.final,sum={...f,players:[0,1,2,3].map(j=>f.players[(j+k)%4])};if(g.spec)sum.spec=true;tx(g,{t:'over',seq:++this.seq,sum})},
+  sendOver(g){const s=state;if(!s||!s.final)return;const n=s.final.players.length,k=g.spec?0:g.seat,f=s.final,sum={...f,players:Array.from({length:n},(_,j)=>f.players[(j+k)%n])};if(g.spec)sum.spec=true;tx(g,{t:'over',seq:++this.seq,sum})},
   over(sum){
     state.final=sum;
     if(this.role==='host')[...this.conns,...this.specs].forEach(g=>{if(g.spec||g.seat)this.sendOver(g)});
@@ -1447,10 +1535,10 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
     for(const g of only?[only]:[...this.conns,...this.specs]){
       const spec=!!g.spec;
       if(!g.c||!g.c.open||g.away||(!spec&&!g.seat))continue;
-      const k=spec?0:g.seat,rot=i=>(i-k+4)%4;
-      const body={gid:s.gid,no:s.no,tid:s.tid|0,target:s.target,pile:s.pile|0,busy:!!s.busy,msg:s.msg,reveal:s.reveal,current:rot(s.current|0),
+      const n=s.players.length,k=spec?0:g.seat,rot=i=>(i-k+n)%n;
+      const body={gid:s.gid,no:s.no,tid:s.tid|0,target:s.target,pile:s.pile|0,busy:!!s.busy,msg:s.msg,reveal:s.reveal,current:rot(s.current|0),chambers:s.chambers||6,
         last:s.last&&{by:rot(s.last.by),cards:s.last.cards.map((c,i)=>s.reveal!==null&&i<s.reveal?c:{})},
-        players:[0,1,2,3].map(j=>{const p=s.players[(j+k)%4];return{name:p.name,look:p.look,alive:p.alive,away:!!p.away,shots:p.shots,hand:j||spec?p.hand.map(()=>({})):p.hand}})};
+        players:Array.from({length:n},(_,j)=>{const p=s.players[(j+k)%n];return{name:p.name,look:p.look,alive:p.alive,away:!!p.away,shots:p.shots,hand:j||spec?p.hand.map(()=>({})):p.hand}})};
       const key=JSON.stringify(body)+(fresh?'#':'');
       if(!force&&key===g.last)continue;
       g.last=key;tx(g,{t:'state',seq:++this.seq,fresh:!!fresh,s:body});
@@ -1522,14 +1610,15 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
         if(!state||!(m.seq>this.lastSeq))return;const sum=cleanSum(m.sum);if(!sum)return;
         this.lastSeq=m.seq;this.overGid=sum.gid;if(this.spec)sum.spec=true;
         FX.over(sum,sum.spec?null:Profile.record(sum));return}
-      case 'emote':if(EMO.includes(m.e)&&Number.isInteger(m.seat)&&m.seat>=0&&m.seat<4)bubble(m.seat,m.e);return;
+      case 'emote':if(EMO.includes(m.e)&&Number.isInteger(m.seat)&&m.seat>=0&&m.seat<8)bubble(m.seat,m.e);return;
       case 'lobby':{
         if(!Array.isArray(m.seats)||!(m.seq>this.lastSeq))return;
         if(!this.inLobby){if(!(m.back&&state&&this.overGid&&state.gid===this.overGid))return;this.inLobby=true;state=null;UI._sig='';FX.hide();$('dlg').close();UI.show('lobby')}
         this.lastSeq=m.seq;
         if(this.inLobby){
-          this.seats=m.seats.slice(0,4).map(x=>({name:cleanName(x&&x.name,14)||'Player',host:!!(x&&x.host),ready:!!(x&&x.ready)}));
-          this.you=this.spec?-1:Math.max(0,Math.min(3,m.you|0));this.watch=Math.max(0,Math.min(8,m.watch|0));this.diff=['Easy','Normal','Hard'].includes(m.diff)?m.diff:'Normal';this.render();
+          const ts=Math.max(2,Math.min(8,m.tableSize|0||m.seats.length||4));this.tableSize=ts;
+          this.seats=m.seats.slice(0,ts).map(x=>({name:cleanName(x&&x.name,14)||'Player',host:!!(x&&x.host),ready:!!(x&&x.ready),cpu:!!(x&&x.cpu)}));
+          this.you=this.spec?-1:Math.max(0,Math.min(ts-1,m.you|0));this.watch=Math.max(0,Math.min(8,m.watch|0));this.diff=['Easy','Normal','Hard'].includes(m.diff)?m.diff:'Normal';this.chambers=Math.max(3,Math.min(6,m.chambers|0||6));this.render();
         }
         return}
       case 'fx':{
@@ -1552,7 +1641,7 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
   emote(k,e){
     if(!state||!EMO.includes(e)||Date.now()-(emoAt[k]||0)<1500)return;emoAt[k]=Date.now();bubble(k,e);
     if(this.role==='guest'){if(k===0&&this.host&&this.host.open)this.host.send({t:'emote',e})}
-    else{this.conns.forEach(g=>{if(g.seat!==k)tx(g,{t:'emote',seat:(k-g.seat+4)%4,e})});this.specs.forEach(g=>tx(g,{t:'emote',seat:k,e}))}
+    else{const n=(state&&state.players&&state.players.length)||4;this.conns.forEach(g=>{if(g.seat!==k)tx(g,{t:'emote',seat:(k-g.seat+n)%n,e})});this.specs.forEach(g=>tx(g,{t:'emote',seat:k,e}))}
   }
 };
 const draw=UI.table;UI.table=()=>{if(!state)return;const fresh=state.fresh;draw.call(UI);if(Net.role==='host')Net.sync(fresh)};
@@ -1599,7 +1688,7 @@ const Profile={
     P.xp+=gain;P.streak=win?P.streak+1:0;P.best=Math.max(P.best,P.streak);P.last=sum.gid;
     P.hist.unshift({t:Date.now(),win,rank:me.rank,rounds:sum.rounds,mode:sum.mode,diff:sum.diff,bluffOk:me.bluffOk,callOk:me.callOk,shots:me.shots});P.hist.length=Math.min(P.hist.length,30);
     const humans=sum.players.filter(p=>p.human).length,after=this.level(P.xp).L;
-    const ctx=this.ctx(P,{humans,cpus:4-humans,win,me,diff:sum.diff});
+    const ctx=this.ctx(P,{humans,cpus:sum.players.length-humans,win,me,diff:sum.diff});
     const unl=ACH.filter(a=>!P.ach[a.id]&&a.test(ctx));unl.forEach(a=>P.ach[a.id]=Date.now());
     P.rec={gid:sum.gid,gain,up:after>before?after:0,unl:unl.map(a=>a.id)};
     Store.set('profile',P);this.board(sum);this.refreshMenu();
@@ -1666,7 +1755,7 @@ Object.assign(UI,{
       body=`<p class="fine">${got} of ${ACH.length} unlocked</p><div class="agrid">${ACH.map(a=>{const on=P.ach[a.id],pr=!on&&a.prog?a.prog(c0):null;
         return `<div class="acard${on?' on':''}"><span class="aic">${on?a.icon:'🔒'}</span><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small><em class="t${a.tier}">${TIERS[a.tier]}${on?' · '+new Date(on).toLocaleDateString():pr?` · ${Math.min(pr[0],pr[1])}/${pr[1]}`:''}</em></div></div>`}).join('')}</div>`;
     }else if(v.tab==='hist'){
-      body=P.hist.length?`<div class="hlist">${P.hist.slice(0,15).map(h=>`<div class="hrow2 ${h.win?'w':'l'}"><b>${h.win?'Win':'Loss'}</b><span>#${h.rank|0} of 4 · ${h.rounds|0} rounds</span><small>${esc(h.mode==='guest'?'Online guest':h.mode==='host'?'Hosted':'vs Computer')} · ${esc(h.diff||'')} · 🎭${h.bluffOk|0} 🔍${h.callOk|0}</small><small>${new Date(h.t).toLocaleString()}</small></div>`).join('')}</div>`:'<p>No finished games yet. Play a game to start your history.</p>';
+      body=P.hist.length?`<div class="hlist">${P.hist.slice(0,15).map(h=>`<div class="hrow2 ${h.win?'w':'l'}"><b>${h.win?'Win':'Loss'}</b><span>#${h.rank|0} · ${h.rounds|0} rounds</span><small>${esc(h.mode==='guest'?'Online guest':h.mode==='host'?'Hosted':'vs Computer')} · ${esc(h.diff||'')} · 🎭${h.bluffOk|0} 🔍${h.callOk|0}</small><small>${new Date(h.t).toLocaleString()}</small></div>`).join('')}</div>`:'<p>No finished games yet. Play a game to start your history.</p>';
     }else{
       const cats=[['wins','Wins'],['rate','Win rate'],['level','Level'],['bluffs','Bluffs'],['catches','Catches']],rows=Profile.rows(v.cat,v.scope),extra=v.cat==='bluffs'?'bluffOk':v.cat==='catches'?'callOk':'';
       body=`<p class="lbnote"><b>Local leaderboard.</b> It only ranks you against players you have played with on this device. It is not an online or global ranking: this game has no server or database.</p>
@@ -1691,9 +1780,20 @@ const actions={
   calm:()=>{settings.calm=!settings.calm;UI.prefs();$('dlg').close();actions.settings()},
   close:()=>{$('dlg').close()},
   settings:()=>{UI.modal(`<h2>Settings</h2><p>Name</p><input id="set-name" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Enter your name" value="${esc(settings.name||'')}"><p>Avatar</p><div class="row">${LOOKS.map((_,i)=>`<button type="button" class="pick" data-av="${i}" aria-label="Avatar ${i+1}" aria-pressed="${i===settings.avatar}">${face(i)}</button>`).join('')}</div><div class="row"><button class="btn" data-a="sound">Sound: ${settings.sound?'on':'off'}</button><button class="btn" data-a="calm">Animations: ${settings.calm?'off':'on'}</button></div>`);$('set-name').oninput=e=>{const v=e.target.value;settings.name=v;$('name-input').value=v;Store.set('settings',settings);Profile.refreshMenu()}},
-  options:()=>{UI.modal(`<h2>Game Options</h2><p>AI difficulty</p><select id="diff">${['Easy','Normal','Hard'].map(d=>`<option${d===settings.diff?' selected':''}>${d}</option>`).join('')}</select>`);$('diff').onchange=e=>{settings.diff=e.target.value;UI.prefs();if(Net.role==='host'&&Net.inLobby)Net.lobby()}},
+  options:()=>{UI.modal(`<h2>Game Options</h2>
+      <p class="settings-sec">Table size</p>
+      <p class="settings-note">Number of seats at the table (2 to 8). Empty seats are filled by computer players. Each player is dealt 5 cards (max 40 cards in play).</p>
+      <select id="table-size">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}"${(settings.tableSize|0)===n?' selected':''}>${n} players</option>`).join('')}</select>
+      <p class="settings-sec">Revolver chambers</p>
+      <p class="settings-note">How many chambers the revolver has. The live round is placed at random, so a player is eliminated within this many pulls. Fewer chambers make 6–8 player games finish faster.</p>
+      <select id="chambers">${[3,4,5,6].map(n=>`<option value="${n}"${(settings.chambers|0)===n?' selected':''}>${n} chambers (max ${n} pulls)</option>`).join('')}</select>
+      <p class="settings-sec">AI difficulty</p>
+      <select id="diff">${['Easy','Normal','Hard'].map(d=>`<option${d===settings.diff?' selected':''}>${d}</option>`).join('')}</select>`);
+    $('table-size').onchange=e=>{settings.tableSize=+e.target.value;UI.prefs();if(Net.role==='host'&&Net.inLobby)Net.lobby()};
+    $('chambers').onchange=e=>{settings.chambers=+e.target.value;UI.prefs();if(Net.role==='host'&&Net.inLobby)Net.lobby()};
+    $('diff').onchange=e=>{settings.diff=e.target.value;UI.prefs();if(Net.role==='host'&&Net.inLobby)Net.lobby()}},
   pause:()=>UI.modal(`<h2>Paused</h2><p>Restarting or leaving discards this hand. Close to resume.</p><p class="row">${Net.role==='guest'?'':'<button class="btn" data-a="restart">Restart</button>'}<button class="btn danger" data-a="menu">Leave table</button></p>`),
-  how:()=>UI.modal(`<h2>How to play</h2><p>The deck has 6 Kings, 6 Queens, 6 Aces and 2 Jokers. Each round names a target rank.</p><p>Place 1 to 3 cards face down and claim they are all the target. You may lie. Jokers always count as true.</p><div class="row" style="--cw:64px">${['King','Joker'].map(r=>`<div class="card">${front(r)}</div>`).join('')}</div><p>The next player may call LIAR. A penalty is one pull of a six-chamber revolver, so the risk rises each time. If any card is false, the liar is penalised. If all are true, the challenger is. The last player standing wins.</p>`),
+  how:()=>UI.modal(`<h2>How to play</h2><p>Tables seat 2 to 8 players (humans and computer mixed). Each player is dealt 5 cards. The deck scales with table size so at most 40 cards are in play.</p><p>Each round names a target rank (King, Queen, or Ace). Place 1 to 3 cards face down and claim they are all the target. You may lie. Jokers always count as true.</p><div class="row" style="--cw:64px">${['King','Joker'].map(r=>`<div class="card">${front(r)}</div>`).join('')}</div><p>The next player may call LIAR. A penalty is one pull of the revolver (chamber count is set in Game Options), so the risk rises each time. If any card is false, the liar is penalised. If all are true, the challenger is. The last player standing wins.</p>`),
   stats:()=>UI.profile('overview'),leaderboard:()=>UI.profile('board'),
   ptab:t=>UI.profile(t.dataset.v),lbcat:t=>{UI._pv.cat=t.dataset.v;UI.profile('board')},lbscope:t=>{UI._pv.scope=t.dataset.v;UI.profile('board')},
   resetask:()=>UI.modal('<h2>Reset local data?</h2><p>This erases your statistics, level, achievements, history and local leaderboard on this device. It cannot be undone.</p><p class="row"><button class="btn danger" data-a="resetdo" type="button">Erase everything</button><button class="btn" data-a="stats" type="button">Cancel</button></p>'),
@@ -1746,2329 +1846,6 @@ window.addEventListener('online',()=>{if(Net.role==='guest'&&Net.joined&&!Net.re
 let errAt=0;window.addEventListener('error',()=>{if(Date.now()-errAt>5000){errAt=Date.now();toast('Unexpected error. If the game looks stuck, leave and rejoin.','error')}});
 {let saved='';try{saved=sessionStorage.getItem('lb_room')||''}catch{}if(!invite&&/^[A-Z0-9]{5}$/.test(saved)){let w=false;try{w=sessionStorage.getItem('lb_spec')==='1'}catch{}Net.join(saved,w)}}
 Profile.refreshMenu();
-</script>
-<!-- QR Code add-on: paste right before </body> -->
-<style>#qr-box{margin:0 auto 16px;text-align:center;font-size:13px;color:var(--muted)}#qr-img{width:min(200px,60vw);margin:0 auto 6px;background:#fff;border-radius:12px;overflow:hidden}#qr-img svg{display:block;width:100%;height:auto}@media(max-width:760px){#qr-img{width:min(180px,56vw)}}</style>
-<script>/* qrcode-generator 1.4.4, (c) Kazuhiko Arase, MIT License */
-//---------------------------------------------------------------------
-//
-// QR Code Generator for JavaScript
-//
-// Copyright (c) 2009 Kazuhiko Arase
-//
-// URL: http://www.d-project.com/
-//
-// Licensed under the MIT license:
-//  http://www.opensource.org/licenses/mit-license.php
-//
-// The word 'QR Code' is registered trademark of
-// DENSO WAVE INCORPORATED
-//  http://www.denso-wave.com/qrcode/faqpatent-e.html
-//
-//---------------------------------------------------------------------
-
-var qrcode = function() {
-
-  //---------------------------------------------------------------------
-  // qrcode
-  //---------------------------------------------------------------------
-
-  /**
-   * qrcode
-   * @param typeNumber 1 to 40
-   * @param errorCorrectionLevel 'L','M','Q','H'
-   */
-  var qrcode = function(typeNumber, errorCorrectionLevel) {
-
-    var PAD0 = 0xEC;
-    var PAD1 = 0x11;
-
-    var _typeNumber = typeNumber;
-    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
-    var _modules = null;
-    var _moduleCount = 0;
-    var _dataCache = null;
-    var _dataList = [];
-
-    var _this = {};
-
-    var makeImpl = function(test, maskPattern) {
-
-      _moduleCount = _typeNumber * 4 + 17;
-      _modules = function(moduleCount) {
-        var modules = new Array(moduleCount);
-        for (var row = 0; row < moduleCount; row += 1) {
-          modules[row] = new Array(moduleCount);
-          for (var col = 0; col < moduleCount; col += 1) {
-            modules[row][col] = null;
-          }
-        }
-        return modules;
-      }(_moduleCount);
-
-      setupPositionProbePattern(0, 0);
-      setupPositionProbePattern(_moduleCount - 7, 0);
-      setupPositionProbePattern(0, _moduleCount - 7);
-      setupPositionAdjustPattern();
-      setupTimingPattern();
-      setupTypeInfo(test, maskPattern);
-
-      if (_typeNumber >= 7) {
-        setupTypeNumber(test);
-      }
-
-      if (_dataCache == null) {
-        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
-      }
-
-      mapData(_dataCache, maskPattern);
-    };
-
-    var setupPositionProbePattern = function(row, col) {
-
-      for (var r = -1; r <= 7; r += 1) {
-
-        if (row + r <= -1 || _moduleCount <= row + r) continue;
-
-        for (var c = -1; c <= 7; c += 1) {
-
-          if (col + c <= -1 || _moduleCount <= col + c) continue;
-
-          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
-              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
-              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
-            _modules[row + r][col + c] = true;
-          } else {
-            _modules[row + r][col + c] = false;
-          }
-        }
-      }
-    };
-
-    var getBestMaskPattern = function() {
-
-      var minLostPoint = 0;
-      var pattern = 0;
-
-      for (var i = 0; i < 8; i += 1) {
-
-        makeImpl(true, i);
-
-        var lostPoint = QRUtil.getLostPoint(_this);
-
-        if (i == 0 || minLostPoint > lostPoint) {
-          minLostPoint = lostPoint;
-          pattern = i;
-        }
-      }
-
-      return pattern;
-    };
-
-    var setupTimingPattern = function() {
-
-      for (var r = 8; r < _moduleCount - 8; r += 1) {
-        if (_modules[r][6] != null) {
-          continue;
-        }
-        _modules[r][6] = (r % 2 == 0);
-      }
-
-      for (var c = 8; c < _moduleCount - 8; c += 1) {
-        if (_modules[6][c] != null) {
-          continue;
-        }
-        _modules[6][c] = (c % 2 == 0);
-      }
-    };
-
-    var setupPositionAdjustPattern = function() {
-
-      var pos = QRUtil.getPatternPosition(_typeNumber);
-
-      for (var i = 0; i < pos.length; i += 1) {
-
-        for (var j = 0; j < pos.length; j += 1) {
-
-          var row = pos[i];
-          var col = pos[j];
-
-          if (_modules[row][col] != null) {
-            continue;
-          }
-
-          for (var r = -2; r <= 2; r += 1) {
-
-            for (var c = -2; c <= 2; c += 1) {
-
-              if (r == -2 || r == 2 || c == -2 || c == 2
-                  || (r == 0 && c == 0) ) {
-                _modules[row + r][col + c] = true;
-              } else {
-                _modules[row + r][col + c] = false;
-              }
-            }
-          }
-        }
-      }
-    };
-
-    var setupTypeNumber = function(test) {
-
-      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
-
-      for (var i = 0; i < 18; i += 1) {
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
-      }
-
-      for (var i = 0; i < 18; i += 1) {
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
-      }
-    };
-
-    var setupTypeInfo = function(test, maskPattern) {
-
-      var data = (_errorCorrectionLevel << 3) | maskPattern;
-      var bits = QRUtil.getBCHTypeInfo(data);
-
-      // vertical
-      for (var i = 0; i < 15; i += 1) {
-
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-
-        if (i < 6) {
-          _modules[i][8] = mod;
-        } else if (i < 8) {
-          _modules[i + 1][8] = mod;
-        } else {
-          _modules[_moduleCount - 15 + i][8] = mod;
-        }
-      }
-
-      // horizontal
-      for (var i = 0; i < 15; i += 1) {
-
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-
-        if (i < 8) {
-          _modules[8][_moduleCount - i - 1] = mod;
-        } else if (i < 9) {
-          _modules[8][15 - i - 1 + 1] = mod;
-        } else {
-          _modules[8][15 - i - 1] = mod;
-        }
-      }
-
-      // fixed module
-      _modules[_moduleCount - 8][8] = (!test);
-    };
-
-    var mapData = function(data, maskPattern) {
-
-      var inc = -1;
-      var row = _moduleCount - 1;
-      var bitIndex = 7;
-      var byteIndex = 0;
-      var maskFunc = QRUtil.getMaskFunction(maskPattern);
-
-      for (var col = _moduleCount - 1; col > 0; col -= 2) {
-
-        if (col == 6) col -= 1;
-
-        while (true) {
-
-          for (var c = 0; c < 2; c += 1) {
-
-            if (_modules[row][col - c] == null) {
-
-              var dark = false;
-
-              if (byteIndex < data.length) {
-                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
-              }
-
-              var mask = maskFunc(row, col - c);
-
-              if (mask) {
-                dark = !dark;
-              }
-
-              _modules[row][col - c] = dark;
-              bitIndex -= 1;
-
-              if (bitIndex == -1) {
-                byteIndex += 1;
-                bitIndex = 7;
-              }
-            }
-          }
-
-          row += inc;
-
-          if (row < 0 || _moduleCount <= row) {
-            row -= inc;
-            inc = -inc;
-            break;
-          }
-        }
-      }
-    };
-
-    var createBytes = function(buffer, rsBlocks) {
-
-      var offset = 0;
-
-      var maxDcCount = 0;
-      var maxEcCount = 0;
-
-      var dcdata = new Array(rsBlocks.length);
-      var ecdata = new Array(rsBlocks.length);
-
-      for (var r = 0; r < rsBlocks.length; r += 1) {
-
-        var dcCount = rsBlocks[r].dataCount;
-        var ecCount = rsBlocks[r].totalCount - dcCount;
-
-        maxDcCount = Math.max(maxDcCount, dcCount);
-        maxEcCount = Math.max(maxEcCount, ecCount);
-
-        dcdata[r] = new Array(dcCount);
-
-        for (var i = 0; i < dcdata[r].length; i += 1) {
-          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
-        }
-        offset += dcCount;
-
-        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
-        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
-
-        var modPoly = rawPoly.mod(rsPoly);
-        ecdata[r] = new Array(rsPoly.getLength() - 1);
-        for (var i = 0; i < ecdata[r].length; i += 1) {
-          var modIndex = i + modPoly.getLength() - ecdata[r].length;
-          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
-        }
-      }
-
-      var totalCodeCount = 0;
-      for (var i = 0; i < rsBlocks.length; i += 1) {
-        totalCodeCount += rsBlocks[i].totalCount;
-      }
-
-      var data = new Array(totalCodeCount);
-      var index = 0;
-
-      for (var i = 0; i < maxDcCount; i += 1) {
-        for (var r = 0; r < rsBlocks.length; r += 1) {
-          if (i < dcdata[r].length) {
-            data[index] = dcdata[r][i];
-            index += 1;
-          }
-        }
-      }
-
-      for (var i = 0; i < maxEcCount; i += 1) {
-        for (var r = 0; r < rsBlocks.length; r += 1) {
-          if (i < ecdata[r].length) {
-            data[index] = ecdata[r][i];
-            index += 1;
-          }
-        }
-      }
-
-      return data;
-    };
-
-    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
-
-      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
-
-      var buffer = qrBitBuffer();
-
-      for (var i = 0; i < dataList.length; i += 1) {
-        var data = dataList[i];
-        buffer.put(data.getMode(), 4);
-        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
-        data.write(buffer);
-      }
-
-      // calc num max data.
-      var totalDataCount = 0;
-      for (var i = 0; i < rsBlocks.length; i += 1) {
-        totalDataCount += rsBlocks[i].dataCount;
-      }
-
-      if (buffer.getLengthInBits() > totalDataCount * 8) {
-        throw 'code length overflow. ('
-          + buffer.getLengthInBits()
-          + '>'
-          + totalDataCount * 8
-          + ')';
-      }
-
-      // end code
-      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
-        buffer.put(0, 4);
-      }
-
-      // padding
-      while (buffer.getLengthInBits() % 8 != 0) {
-        buffer.putBit(false);
-      }
-
-      // padding
-      while (true) {
-
-        if (buffer.getLengthInBits() >= totalDataCount * 8) {
-          break;
-        }
-        buffer.put(PAD0, 8);
-
-        if (buffer.getLengthInBits() >= totalDataCount * 8) {
-          break;
-        }
-        buffer.put(PAD1, 8);
-      }
-
-      return createBytes(buffer, rsBlocks);
-    };
-
-    _this.addData = function(data, mode) {
-
-      mode = mode || 'Byte';
-
-      var newData = null;
-
-      switch(mode) {
-      case 'Numeric' :
-        newData = qrNumber(data);
-        break;
-      case 'Alphanumeric' :
-        newData = qrAlphaNum(data);
-        break;
-      case 'Byte' :
-        newData = qr8BitByte(data);
-        break;
-      case 'Kanji' :
-        newData = qrKanji(data);
-        break;
-      default :
-        throw 'mode:' + mode;
-      }
-
-      _dataList.push(newData);
-      _dataCache = null;
-    };
-
-    _this.isDark = function(row, col) {
-      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
-        throw row + ',' + col;
-      }
-      return _modules[row][col];
-    };
-
-    _this.getModuleCount = function() {
-      return _moduleCount;
-    };
-
-    _this.make = function() {
-      if (_typeNumber < 1) {
-        var typeNumber = 1;
-
-        for (; typeNumber < 40; typeNumber++) {
-          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
-          var buffer = qrBitBuffer();
-
-          for (var i = 0; i < _dataList.length; i++) {
-            var data = _dataList[i];
-            buffer.put(data.getMode(), 4);
-            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
-            data.write(buffer);
-          }
-
-          var totalDataCount = 0;
-          for (var i = 0; i < rsBlocks.length; i++) {
-            totalDataCount += rsBlocks[i].dataCount;
-          }
-
-          if (buffer.getLengthInBits() <= totalDataCount * 8) {
-            break;
-          }
-        }
-
-        _typeNumber = typeNumber;
-      }
-
-      makeImpl(false, getBestMaskPattern() );
-    };
-
-    _this.createTableTag = function(cellSize, margin) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var qrHtml = '';
-
-      qrHtml += '<table style="';
-      qrHtml += ' border-width: 0px; border-style: none;';
-      qrHtml += ' border-collapse: collapse;';
-      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
-      qrHtml += '">';
-      qrHtml += '<tbody>';
-
-      for (var r = 0; r < _this.getModuleCount(); r += 1) {
-
-        qrHtml += '<tr>';
-
-        for (var c = 0; c < _this.getModuleCount(); c += 1) {
-          qrHtml += '<td style="';
-          qrHtml += ' border-width: 0px; border-style: none;';
-          qrHtml += ' border-collapse: collapse;';
-          qrHtml += ' padding: 0px; margin: 0px;';
-          qrHtml += ' width: ' + cellSize + 'px;';
-          qrHtml += ' height: ' + cellSize + 'px;';
-          qrHtml += ' background-color: ';
-          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
-          qrHtml += ';';
-          qrHtml += '"/>';
-        }
-
-        qrHtml += '</tr>';
-      }
-
-      qrHtml += '</tbody>';
-      qrHtml += '</table>';
-
-      return qrHtml;
-    };
-
-    _this.createSvgTag = function(cellSize, margin, alt, title) {
-
-      var opts = {};
-      if (typeof arguments[0] == 'object') {
-        // Called by options.
-        opts = arguments[0];
-        // overwrite cellSize and margin.
-        cellSize = opts.cellSize;
-        margin = opts.margin;
-        alt = opts.alt;
-        title = opts.title;
-      }
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      // Compose alt property surrogate
-      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
-      alt.text = alt.text || null;
-      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
-
-      // Compose title property surrogate
-      title = (typeof title === 'string') ? {text: title} : title || {};
-      title.text = title.text || null;
-      title.id = (title.text) ? title.id || 'qrcode-title' : null;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var c, mc, r, mr, qrSvg='', rect;
-
-      rect = 'l' + cellSize + ',0 0,' + cellSize +
-        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
-
-      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
-      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
-      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
-      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
-      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
-          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
-      qrSvg += '>';
-      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
-          escapeXml(title.text) + '</title>' : '';
-      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
-          escapeXml(alt.text) + '</description>' : '';
-      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
-      qrSvg += '<path d="';
-
-      for (r = 0; r < _this.getModuleCount(); r += 1) {
-        mr = r * cellSize + margin;
-        for (c = 0; c < _this.getModuleCount(); c += 1) {
-          if (_this.isDark(r, c) ) {
-            mc = c*cellSize+margin;
-            qrSvg += 'M' + mc + ',' + mr + rect;
-          }
-        }
-      }
-
-      qrSvg += '" stroke="transparent" fill="black"/>';
-      qrSvg += '</svg>';
-
-      return qrSvg;
-    };
-
-    _this.createDataURL = function(cellSize, margin) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      return createDataURL(size, size, function(x, y) {
-        if (min <= x && x < max && min <= y && y < max) {
-          var c = Math.floor( (x - min) / cellSize);
-          var r = Math.floor( (y - min) / cellSize);
-          return _this.isDark(r, c)? 0 : 1;
-        } else {
-          return 1;
-        }
-      } );
-    };
-
-    _this.createImgTag = function(cellSize, margin, alt) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-
-      var img = '';
-      img += '<img';
-      img += '\u0020src="';
-      img += _this.createDataURL(cellSize, margin);
-      img += '"';
-      img += '\u0020width="';
-      img += size;
-      img += '"';
-      img += '\u0020height="';
-      img += size;
-      img += '"';
-      if (alt) {
-        img += '\u0020alt="';
-        img += escapeXml(alt);
-        img += '"';
-      }
-      img += '/>';
-
-      return img;
-    };
-
-    var escapeXml = function(s) {
-      var escaped = '';
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charAt(i);
-        switch(c) {
-        case '<': escaped += '&lt;'; break;
-        case '>': escaped += '&gt;'; break;
-        case '&': escaped += '&amp;'; break;
-        case '"': escaped += '&quot;'; break;
-        default : escaped += c; break;
-        }
-      }
-      return escaped;
-    };
-
-    var _createHalfASCII = function(margin) {
-      var cellSize = 1;
-      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      var y, x, r1, r2, p;
-
-      var blocks = {
-        '██': '█',
-        '█ ': '▀',
-        ' █': '▄',
-        '  ': ' '
-      };
-
-      var blocksLastLineNoMargin = {
-        '██': '▀',
-        '█ ': '▀',
-        ' █': ' ',
-        '  ': ' '
-      };
-
-      var ascii = '';
-      for (y = 0; y < size; y += 2) {
-        r1 = Math.floor((y - min) / cellSize);
-        r2 = Math.floor((y + 1 - min) / cellSize);
-        for (x = 0; x < size; x += 1) {
-          p = '█';
-
-          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
-            p = ' ';
-          }
-
-          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
-            p += ' ';
-          }
-          else {
-            p += '█';
-          }
-
-          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
-          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
-        }
-
-        ascii += '\n';
-      }
-
-      if (size % 2 && margin > 0) {
-        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
-      }
-
-      return ascii.substring(0, ascii.length-1);
-    };
-
-    _this.createASCII = function(cellSize, margin) {
-      cellSize = cellSize || 1;
-
-      if (cellSize < 2) {
-        return _createHalfASCII(margin);
-      }
-
-      cellSize -= 1;
-      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      var y, x, r, p;
-
-      var white = Array(cellSize+1).join('██');
-      var black = Array(cellSize+1).join('  ');
-
-      var ascii = '';
-      var line = '';
-      for (y = 0; y < size; y += 1) {
-        r = Math.floor( (y - min) / cellSize);
-        line = '';
-        for (x = 0; x < size; x += 1) {
-          p = 1;
-
-          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
-            p = 0;
-          }
-
-          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
-          line += p ? white : black;
-        }
-
-        for (r = 0; r < cellSize; r += 1) {
-          ascii += line + '\n';
-        }
-      }
-
-      return ascii.substring(0, ascii.length-1);
-    };
-
-    _this.renderTo2dContext = function(context, cellSize) {
-      cellSize = cellSize || 2;
-      var length = _this.getModuleCount();
-      for (var row = 0; row < length; row++) {
-        for (var col = 0; col < length; col++) {
-          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
-          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
-        }
-      }
-    }
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrcode.stringToBytes
-  //---------------------------------------------------------------------
-
-  qrcode.stringToBytesFuncs = {
-    'default' : function(s) {
-      var bytes = [];
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charCodeAt(i);
-        bytes.push(c & 0xff);
-      }
-      return bytes;
-    }
-  };
-
-  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
-
-  //---------------------------------------------------------------------
-  // qrcode.createStringToBytes
-  //---------------------------------------------------------------------
-
-  /**
-   * @param unicodeData base64 string of byte array.
-   * [16bit Unicode],[16bit Bytes], ...
-   * @param numChars
-   */
-  qrcode.createStringToBytes = function(unicodeData, numChars) {
-
-    // create conversion map.
-
-    var unicodeMap = function() {
-
-      var bin = base64DecodeInputStream(unicodeData);
-      var read = function() {
-        var b = bin.read();
-        if (b == -1) throw 'eof';
-        return b;
-      };
-
-      var count = 0;
-      var unicodeMap = {};
-      while (true) {
-        var b0 = bin.read();
-        if (b0 == -1) break;
-        var b1 = read();
-        var b2 = read();
-        var b3 = read();
-        var k = String.fromCharCode( (b0 << 8) | b1);
-        var v = (b2 << 8) | b3;
-        unicodeMap[k] = v;
-        count += 1;
-      }
-      if (count != numChars) {
-        throw count + ' != ' + numChars;
-      }
-
-      return unicodeMap;
-    }();
-
-    var unknownChar = '?'.charCodeAt(0);
-
-    return function(s) {
-      var bytes = [];
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charCodeAt(i);
-        if (c < 128) {
-          bytes.push(c);
-        } else {
-          var b = unicodeMap[s.charAt(i)];
-          if (typeof b == 'number') {
-            if ( (b & 0xff) == b) {
-              // 1byte
-              bytes.push(b);
-            } else {
-              // 2bytes
-              bytes.push(b >>> 8);
-              bytes.push(b & 0xff);
-            }
-          } else {
-            bytes.push(unknownChar);
-          }
-        }
-      }
-      return bytes;
-    };
-  };
-
-  //---------------------------------------------------------------------
-  // QRMode
-  //---------------------------------------------------------------------
-
-  var QRMode = {
-    MODE_NUMBER :    1 << 0,
-    MODE_ALPHA_NUM : 1 << 1,
-    MODE_8BIT_BYTE : 1 << 2,
-    MODE_KANJI :     1 << 3
-  };
-
-  //---------------------------------------------------------------------
-  // QRErrorCorrectionLevel
-  //---------------------------------------------------------------------
-
-  var QRErrorCorrectionLevel = {
-    L : 1,
-    M : 0,
-    Q : 3,
-    H : 2
-  };
-
-  //---------------------------------------------------------------------
-  // QRMaskPattern
-  //---------------------------------------------------------------------
-
-  var QRMaskPattern = {
-    PATTERN000 : 0,
-    PATTERN001 : 1,
-    PATTERN010 : 2,
-    PATTERN011 : 3,
-    PATTERN100 : 4,
-    PATTERN101 : 5,
-    PATTERN110 : 6,
-    PATTERN111 : 7
-  };
-
-  //---------------------------------------------------------------------
-  // QRUtil
-  //---------------------------------------------------------------------
-
-  var QRUtil = function() {
-
-    var PATTERN_POSITION_TABLE = [
-      [],
-      [6, 18],
-      [6, 22],
-      [6, 26],
-      [6, 30],
-      [6, 34],
-      [6, 22, 38],
-      [6, 24, 42],
-      [6, 26, 46],
-      [6, 28, 50],
-      [6, 30, 54],
-      [6, 32, 58],
-      [6, 34, 62],
-      [6, 26, 46, 66],
-      [6, 26, 48, 70],
-      [6, 26, 50, 74],
-      [6, 30, 54, 78],
-      [6, 30, 56, 82],
-      [6, 30, 58, 86],
-      [6, 34, 62, 90],
-      [6, 28, 50, 72, 94],
-      [6, 26, 50, 74, 98],
-      [6, 30, 54, 78, 102],
-      [6, 28, 54, 80, 106],
-      [6, 32, 58, 84, 110],
-      [6, 30, 58, 86, 114],
-      [6, 34, 62, 90, 118],
-      [6, 26, 50, 74, 98, 122],
-      [6, 30, 54, 78, 102, 126],
-      [6, 26, 52, 78, 104, 130],
-      [6, 30, 56, 82, 108, 134],
-      [6, 34, 60, 86, 112, 138],
-      [6, 30, 58, 86, 114, 142],
-      [6, 34, 62, 90, 118, 146],
-      [6, 30, 54, 78, 102, 126, 150],
-      [6, 24, 50, 76, 102, 128, 154],
-      [6, 28, 54, 80, 106, 132, 158],
-      [6, 32, 58, 84, 110, 136, 162],
-      [6, 26, 54, 82, 110, 138, 166],
-      [6, 30, 58, 86, 114, 142, 170]
-    ];
-    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
-    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
-    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
-
-    var _this = {};
-
-    var getBCHDigit = function(data) {
-      var digit = 0;
-      while (data != 0) {
-        digit += 1;
-        data >>>= 1;
-      }
-      return digit;
-    };
-
-    _this.getBCHTypeInfo = function(data) {
-      var d = data << 10;
-      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
-        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
-      }
-      return ( (data << 10) | d) ^ G15_MASK;
-    };
-
-    _this.getBCHTypeNumber = function(data) {
-      var d = data << 12;
-      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
-        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
-      }
-      return (data << 12) | d;
-    };
-
-    _this.getPatternPosition = function(typeNumber) {
-      return PATTERN_POSITION_TABLE[typeNumber - 1];
-    };
-
-    _this.getMaskFunction = function(maskPattern) {
-
-      switch (maskPattern) {
-
-      case QRMaskPattern.PATTERN000 :
-        return function(i, j) { return (i + j) % 2 == 0; };
-      case QRMaskPattern.PATTERN001 :
-        return function(i, j) { return i % 2 == 0; };
-      case QRMaskPattern.PATTERN010 :
-        return function(i, j) { return j % 3 == 0; };
-      case QRMaskPattern.PATTERN011 :
-        return function(i, j) { return (i + j) % 3 == 0; };
-      case QRMaskPattern.PATTERN100 :
-        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
-      case QRMaskPattern.PATTERN101 :
-        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
-      case QRMaskPattern.PATTERN110 :
-        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
-      case QRMaskPattern.PATTERN111 :
-        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
-
-      default :
-        throw 'bad maskPattern:' + maskPattern;
-      }
-    };
-
-    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
-      var a = qrPolynomial([1], 0);
-      for (var i = 0; i < errorCorrectLength; i += 1) {
-        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
-      }
-      return a;
-    };
-
-    _this.getLengthInBits = function(mode, type) {
-
-      if (1 <= type && type < 10) {
-
-        // 1 - 9
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 10;
-        case QRMode.MODE_ALPHA_NUM : return 9;
-        case QRMode.MODE_8BIT_BYTE : return 8;
-        case QRMode.MODE_KANJI     : return 8;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else if (type < 27) {
-
-        // 10 - 26
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 12;
-        case QRMode.MODE_ALPHA_NUM : return 11;
-        case QRMode.MODE_8BIT_BYTE : return 16;
-        case QRMode.MODE_KANJI     : return 10;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else if (type < 41) {
-
-        // 27 - 40
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 14;
-        case QRMode.MODE_ALPHA_NUM : return 13;
-        case QRMode.MODE_8BIT_BYTE : return 16;
-        case QRMode.MODE_KANJI     : return 12;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else {
-        throw 'type:' + type;
-      }
-    };
-
-    _this.getLostPoint = function(qrcode) {
-
-      var moduleCount = qrcode.getModuleCount();
-
-      var lostPoint = 0;
-
-      // LEVEL1
-
-      for (var row = 0; row < moduleCount; row += 1) {
-        for (var col = 0; col < moduleCount; col += 1) {
-
-          var sameCount = 0;
-          var dark = qrcode.isDark(row, col);
-
-          for (var r = -1; r <= 1; r += 1) {
-
-            if (row + r < 0 || moduleCount <= row + r) {
-              continue;
-            }
-
-            for (var c = -1; c <= 1; c += 1) {
-
-              if (col + c < 0 || moduleCount <= col + c) {
-                continue;
-              }
-
-              if (r == 0 && c == 0) {
-                continue;
-              }
-
-              if (dark == qrcode.isDark(row + r, col + c) ) {
-                sameCount += 1;
-              }
-            }
-          }
-
-          if (sameCount > 5) {
-            lostPoint += (3 + sameCount - 5);
-          }
-        }
-      };
-
-      // LEVEL2
-
-      for (var row = 0; row < moduleCount - 1; row += 1) {
-        for (var col = 0; col < moduleCount - 1; col += 1) {
-          var count = 0;
-          if (qrcode.isDark(row, col) ) count += 1;
-          if (qrcode.isDark(row + 1, col) ) count += 1;
-          if (qrcode.isDark(row, col + 1) ) count += 1;
-          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
-          if (count == 0 || count == 4) {
-            lostPoint += 3;
-          }
-        }
-      }
-
-      // LEVEL3
-
-      for (var row = 0; row < moduleCount; row += 1) {
-        for (var col = 0; col < moduleCount - 6; col += 1) {
-          if (qrcode.isDark(row, col)
-              && !qrcode.isDark(row, col + 1)
-              &&  qrcode.isDark(row, col + 2)
-              &&  qrcode.isDark(row, col + 3)
-              &&  qrcode.isDark(row, col + 4)
-              && !qrcode.isDark(row, col + 5)
-              &&  qrcode.isDark(row, col + 6) ) {
-            lostPoint += 40;
-          }
-        }
-      }
-
-      for (var col = 0; col < moduleCount; col += 1) {
-        for (var row = 0; row < moduleCount - 6; row += 1) {
-          if (qrcode.isDark(row, col)
-              && !qrcode.isDark(row + 1, col)
-              &&  qrcode.isDark(row + 2, col)
-              &&  qrcode.isDark(row + 3, col)
-              &&  qrcode.isDark(row + 4, col)
-              && !qrcode.isDark(row + 5, col)
-              &&  qrcode.isDark(row + 6, col) ) {
-            lostPoint += 40;
-          }
-        }
-      }
-
-      // LEVEL4
-
-      var darkCount = 0;
-
-      for (var col = 0; col < moduleCount; col += 1) {
-        for (var row = 0; row < moduleCount; row += 1) {
-          if (qrcode.isDark(row, col) ) {
-            darkCount += 1;
-          }
-        }
-      }
-
-      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
-      lostPoint += ratio * 10;
-
-      return lostPoint;
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // QRMath
-  //---------------------------------------------------------------------
-
-  var QRMath = function() {
-
-    var EXP_TABLE = new Array(256);
-    var LOG_TABLE = new Array(256);
-
-    // initialize tables
-    for (var i = 0; i < 8; i += 1) {
-      EXP_TABLE[i] = 1 << i;
-    }
-    for (var i = 8; i < 256; i += 1) {
-      EXP_TABLE[i] = EXP_TABLE[i - 4]
-        ^ EXP_TABLE[i - 5]
-        ^ EXP_TABLE[i - 6]
-        ^ EXP_TABLE[i - 8];
-    }
-    for (var i = 0; i < 255; i += 1) {
-      LOG_TABLE[EXP_TABLE[i] ] = i;
-    }
-
-    var _this = {};
-
-    _this.glog = function(n) {
-
-      if (n < 1) {
-        throw 'glog(' + n + ')';
-      }
-
-      return LOG_TABLE[n];
-    };
-
-    _this.gexp = function(n) {
-
-      while (n < 0) {
-        n += 255;
-      }
-
-      while (n >= 256) {
-        n -= 255;
-      }
-
-      return EXP_TABLE[n];
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // qrPolynomial
-  //---------------------------------------------------------------------
-
-  function qrPolynomial(num, shift) {
-
-    if (typeof num.length == 'undefined') {
-      throw num.length + '/' + shift;
-    }
-
-    var _num = function() {
-      var offset = 0;
-      while (offset < num.length && num[offset] == 0) {
-        offset += 1;
-      }
-      var _num = new Array(num.length - offset + shift);
-      for (var i = 0; i < num.length - offset; i += 1) {
-        _num[i] = num[i + offset];
-      }
-      return _num;
-    }();
-
-    var _this = {};
-
-    _this.getAt = function(index) {
-      return _num[index];
-    };
-
-    _this.getLength = function() {
-      return _num.length;
-    };
-
-    _this.multiply = function(e) {
-
-      var num = new Array(_this.getLength() + e.getLength() - 1);
-
-      for (var i = 0; i < _this.getLength(); i += 1) {
-        for (var j = 0; j < e.getLength(); j += 1) {
-          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
-        }
-      }
-
-      return qrPolynomial(num, 0);
-    };
-
-    _this.mod = function(e) {
-
-      if (_this.getLength() - e.getLength() < 0) {
-        return _this;
-      }
-
-      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
-
-      var num = new Array(_this.getLength() );
-      for (var i = 0; i < _this.getLength(); i += 1) {
-        num[i] = _this.getAt(i);
-      }
-
-      for (var i = 0; i < e.getLength(); i += 1) {
-        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
-      }
-
-      // recursive call
-      return qrPolynomial(num, 0).mod(e);
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // QRRSBlock
-  //---------------------------------------------------------------------
-
-  var QRRSBlock = function() {
-
-    var RS_BLOCK_TABLE = [
-
-      // L
-      // M
-      // Q
-      // H
-
-      // 1
-      [1, 26, 19],
-      [1, 26, 16],
-      [1, 26, 13],
-      [1, 26, 9],
-
-      // 2
-      [1, 44, 34],
-      [1, 44, 28],
-      [1, 44, 22],
-      [1, 44, 16],
-
-      // 3
-      [1, 70, 55],
-      [1, 70, 44],
-      [2, 35, 17],
-      [2, 35, 13],
-
-      // 4
-      [1, 100, 80],
-      [2, 50, 32],
-      [2, 50, 24],
-      [4, 25, 9],
-
-      // 5
-      [1, 134, 108],
-      [2, 67, 43],
-      [2, 33, 15, 2, 34, 16],
-      [2, 33, 11, 2, 34, 12],
-
-      // 6
-      [2, 86, 68],
-      [4, 43, 27],
-      [4, 43, 19],
-      [4, 43, 15],
-
-      // 7
-      [2, 98, 78],
-      [4, 49, 31],
-      [2, 32, 14, 4, 33, 15],
-      [4, 39, 13, 1, 40, 14],
-
-      // 8
-      [2, 121, 97],
-      [2, 60, 38, 2, 61, 39],
-      [4, 40, 18, 2, 41, 19],
-      [4, 40, 14, 2, 41, 15],
-
-      // 9
-      [2, 146, 116],
-      [3, 58, 36, 2, 59, 37],
-      [4, 36, 16, 4, 37, 17],
-      [4, 36, 12, 4, 37, 13],
-
-      // 10
-      [2, 86, 68, 2, 87, 69],
-      [4, 69, 43, 1, 70, 44],
-      [6, 43, 19, 2, 44, 20],
-      [6, 43, 15, 2, 44, 16],
-
-      // 11
-      [4, 101, 81],
-      [1, 80, 50, 4, 81, 51],
-      [4, 50, 22, 4, 51, 23],
-      [3, 36, 12, 8, 37, 13],
-
-      // 12
-      [2, 116, 92, 2, 117, 93],
-      [6, 58, 36, 2, 59, 37],
-      [4, 46, 20, 6, 47, 21],
-      [7, 42, 14, 4, 43, 15],
-
-      // 13
-      [4, 133, 107],
-      [8, 59, 37, 1, 60, 38],
-      [8, 44, 20, 4, 45, 21],
-      [12, 33, 11, 4, 34, 12],
-
-      // 14
-      [3, 145, 115, 1, 146, 116],
-      [4, 64, 40, 5, 65, 41],
-      [11, 36, 16, 5, 37, 17],
-      [11, 36, 12, 5, 37, 13],
-
-      // 15
-      [5, 109, 87, 1, 110, 88],
-      [5, 65, 41, 5, 66, 42],
-      [5, 54, 24, 7, 55, 25],
-      [11, 36, 12, 7, 37, 13],
-
-      // 16
-      [5, 122, 98, 1, 123, 99],
-      [7, 73, 45, 3, 74, 46],
-      [15, 43, 19, 2, 44, 20],
-      [3, 45, 15, 13, 46, 16],
-
-      // 17
-      [1, 135, 107, 5, 136, 108],
-      [10, 74, 46, 1, 75, 47],
-      [1, 50, 22, 15, 51, 23],
-      [2, 42, 14, 17, 43, 15],
-
-      // 18
-      [5, 150, 120, 1, 151, 121],
-      [9, 69, 43, 4, 70, 44],
-      [17, 50, 22, 1, 51, 23],
-      [2, 42, 14, 19, 43, 15],
-
-      // 19
-      [3, 141, 113, 4, 142, 114],
-      [3, 70, 44, 11, 71, 45],
-      [17, 47, 21, 4, 48, 22],
-      [9, 39, 13, 16, 40, 14],
-
-      // 20
-      [3, 135, 107, 5, 136, 108],
-      [3, 67, 41, 13, 68, 42],
-      [15, 54, 24, 5, 55, 25],
-      [15, 43, 15, 10, 44, 16],
-
-      // 21
-      [4, 144, 116, 4, 145, 117],
-      [17, 68, 42],
-      [17, 50, 22, 6, 51, 23],
-      [19, 46, 16, 6, 47, 17],
-
-      // 22
-      [2, 139, 111, 7, 140, 112],
-      [17, 74, 46],
-      [7, 54, 24, 16, 55, 25],
-      [34, 37, 13],
-
-      // 23
-      [4, 151, 121, 5, 152, 122],
-      [4, 75, 47, 14, 76, 48],
-      [11, 54, 24, 14, 55, 25],
-      [16, 45, 15, 14, 46, 16],
-
-      // 24
-      [6, 147, 117, 4, 148, 118],
-      [6, 73, 45, 14, 74, 46],
-      [11, 54, 24, 16, 55, 25],
-      [30, 46, 16, 2, 47, 17],
-
-      // 25
-      [8, 132, 106, 4, 133, 107],
-      [8, 75, 47, 13, 76, 48],
-      [7, 54, 24, 22, 55, 25],
-      [22, 45, 15, 13, 46, 16],
-
-      // 26
-      [10, 142, 114, 2, 143, 115],
-      [19, 74, 46, 4, 75, 47],
-      [28, 50, 22, 6, 51, 23],
-      [33, 46, 16, 4, 47, 17],
-
-      // 27
-      [8, 152, 122, 4, 153, 123],
-      [22, 73, 45, 3, 74, 46],
-      [8, 53, 23, 26, 54, 24],
-      [12, 45, 15, 28, 46, 16],
-
-      // 28
-      [3, 147, 117, 10, 148, 118],
-      [3, 73, 45, 23, 74, 46],
-      [4, 54, 24, 31, 55, 25],
-      [11, 45, 15, 31, 46, 16],
-
-      // 29
-      [7, 146, 116, 7, 147, 117],
-      [21, 73, 45, 7, 74, 46],
-      [1, 53, 23, 37, 54, 24],
-      [19, 45, 15, 26, 46, 16],
-
-      // 30
-      [5, 145, 115, 10, 146, 116],
-      [19, 75, 47, 10, 76, 48],
-      [15, 54, 24, 25, 55, 25],
-      [23, 45, 15, 25, 46, 16],
-
-      // 31
-      [13, 145, 115, 3, 146, 116],
-      [2, 74, 46, 29, 75, 47],
-      [42, 54, 24, 1, 55, 25],
-      [23, 45, 15, 28, 46, 16],
-
-      // 32
-      [17, 145, 115],
-      [10, 74, 46, 23, 75, 47],
-      [10, 54, 24, 35, 55, 25],
-      [19, 45, 15, 35, 46, 16],
-
-      // 33
-      [17, 145, 115, 1, 146, 116],
-      [14, 74, 46, 21, 75, 47],
-      [29, 54, 24, 19, 55, 25],
-      [11, 45, 15, 46, 46, 16],
-
-      // 34
-      [13, 145, 115, 6, 146, 116],
-      [14, 74, 46, 23, 75, 47],
-      [44, 54, 24, 7, 55, 25],
-      [59, 46, 16, 1, 47, 17],
-
-      // 35
-      [12, 151, 121, 7, 152, 122],
-      [12, 75, 47, 26, 76, 48],
-      [39, 54, 24, 14, 55, 25],
-      [22, 45, 15, 41, 46, 16],
-
-      // 36
-      [6, 151, 121, 14, 152, 122],
-      [6, 75, 47, 34, 76, 48],
-      [46, 54, 24, 10, 55, 25],
-      [2, 45, 15, 64, 46, 16],
-
-      // 37
-      [17, 152, 122, 4, 153, 123],
-      [29, 74, 46, 14, 75, 47],
-      [49, 54, 24, 10, 55, 25],
-      [24, 45, 15, 46, 46, 16],
-
-      // 38
-      [4, 152, 122, 18, 153, 123],
-      [13, 74, 46, 32, 75, 47],
-      [48, 54, 24, 14, 55, 25],
-      [42, 45, 15, 32, 46, 16],
-
-      // 39
-      [20, 147, 117, 4, 148, 118],
-      [40, 75, 47, 7, 76, 48],
-      [43, 54, 24, 22, 55, 25],
-      [10, 45, 15, 67, 46, 16],
-
-      // 40
-      [19, 148, 118, 6, 149, 119],
-      [18, 75, 47, 31, 76, 48],
-      [34, 54, 24, 34, 55, 25],
-      [20, 45, 15, 61, 46, 16]
-    ];
-
-    var qrRSBlock = function(totalCount, dataCount) {
-      var _this = {};
-      _this.totalCount = totalCount;
-      _this.dataCount = dataCount;
-      return _this;
-    };
-
-    var _this = {};
-
-    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
-
-      switch(errorCorrectionLevel) {
-      case QRErrorCorrectionLevel.L :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
-      case QRErrorCorrectionLevel.M :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
-      case QRErrorCorrectionLevel.Q :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
-      case QRErrorCorrectionLevel.H :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
-      default :
-        return undefined;
-      }
-    };
-
-    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
-
-      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
-
-      if (typeof rsBlock == 'undefined') {
-        throw 'bad rs block @ typeNumber:' + typeNumber +
-            '/errorCorrectionLevel:' + errorCorrectionLevel;
-      }
-
-      var length = rsBlock.length / 3;
-
-      var list = [];
-
-      for (var i = 0; i < length; i += 1) {
-
-        var count = rsBlock[i * 3 + 0];
-        var totalCount = rsBlock[i * 3 + 1];
-        var dataCount = rsBlock[i * 3 + 2];
-
-        for (var j = 0; j < count; j += 1) {
-          list.push(qrRSBlock(totalCount, dataCount) );
-        }
-      }
-
-      return list;
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // qrBitBuffer
-  //---------------------------------------------------------------------
-
-  var qrBitBuffer = function() {
-
-    var _buffer = [];
-    var _length = 0;
-
-    var _this = {};
-
-    _this.getBuffer = function() {
-      return _buffer;
-    };
-
-    _this.getAt = function(index) {
-      var bufIndex = Math.floor(index / 8);
-      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
-    };
-
-    _this.put = function(num, length) {
-      for (var i = 0; i < length; i += 1) {
-        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
-      }
-    };
-
-    _this.getLengthInBits = function() {
-      return _length;
-    };
-
-    _this.putBit = function(bit) {
-
-      var bufIndex = Math.floor(_length / 8);
-      if (_buffer.length <= bufIndex) {
-        _buffer.push(0);
-      }
-
-      if (bit) {
-        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
-      }
-
-      _length += 1;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrNumber
-  //---------------------------------------------------------------------
-
-  var qrNumber = function(data) {
-
-    var _mode = QRMode.MODE_NUMBER;
-    var _data = data;
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _data.length;
-    };
-
-    _this.write = function(buffer) {
-
-      var data = _data;
-
-      var i = 0;
-
-      while (i + 2 < data.length) {
-        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
-        i += 3;
-      }
-
-      if (i < data.length) {
-        if (data.length - i == 1) {
-          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
-        } else if (data.length - i == 2) {
-          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
-        }
-      }
-    };
-
-    var strToNum = function(s) {
-      var num = 0;
-      for (var i = 0; i < s.length; i += 1) {
-        num = num * 10 + chatToNum(s.charAt(i) );
-      }
-      return num;
-    };
-
-    var chatToNum = function(c) {
-      if ('0' <= c && c <= '9') {
-        return c.charCodeAt(0) - '0'.charCodeAt(0);
-      }
-      throw 'illegal char :' + c;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrAlphaNum
-  //---------------------------------------------------------------------
-
-  var qrAlphaNum = function(data) {
-
-    var _mode = QRMode.MODE_ALPHA_NUM;
-    var _data = data;
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _data.length;
-    };
-
-    _this.write = function(buffer) {
-
-      var s = _data;
-
-      var i = 0;
-
-      while (i + 1 < s.length) {
-        buffer.put(
-          getCode(s.charAt(i) ) * 45 +
-          getCode(s.charAt(i + 1) ), 11);
-        i += 2;
-      }
-
-      if (i < s.length) {
-        buffer.put(getCode(s.charAt(i) ), 6);
-      }
-    };
-
-    var getCode = function(c) {
-
-      if ('0' <= c && c <= '9') {
-        return c.charCodeAt(0) - '0'.charCodeAt(0);
-      } else if ('A' <= c && c <= 'Z') {
-        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
-      } else {
-        switch (c) {
-        case ' ' : return 36;
-        case '$' : return 37;
-        case '%' : return 38;
-        case '*' : return 39;
-        case '+' : return 40;
-        case '-' : return 41;
-        case '.' : return 42;
-        case '/' : return 43;
-        case ':' : return 44;
-        default :
-          throw 'illegal char :' + c;
-        }
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qr8BitByte
-  //---------------------------------------------------------------------
-
-  var qr8BitByte = function(data) {
-
-    var _mode = QRMode.MODE_8BIT_BYTE;
-    var _data = data;
-    var _bytes = qrcode.stringToBytes(data);
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _bytes.length;
-    };
-
-    _this.write = function(buffer) {
-      for (var i = 0; i < _bytes.length; i += 1) {
-        buffer.put(_bytes[i], 8);
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrKanji
-  //---------------------------------------------------------------------
-
-  var qrKanji = function(data) {
-
-    var _mode = QRMode.MODE_KANJI;
-    var _data = data;
-
-    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
-    if (!stringToBytes) {
-      throw 'sjis not supported.';
-    }
-    !function(c, code) {
-      // self test for sjis support.
-      var test = stringToBytes(c);
-      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
-        throw 'sjis not supported.';
-      }
-    }('\u53cb', 0x9746);
-
-    var _bytes = stringToBytes(data);
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return ~~(_bytes.length / 2);
-    };
-
-    _this.write = function(buffer) {
-
-      var data = _bytes;
-
-      var i = 0;
-
-      while (i + 1 < data.length) {
-
-        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
-
-        if (0x8140 <= c && c <= 0x9FFC) {
-          c -= 0x8140;
-        } else if (0xE040 <= c && c <= 0xEBBF) {
-          c -= 0xC140;
-        } else {
-          throw 'illegal char at ' + (i + 1) + '/' + c;
-        }
-
-        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
-
-        buffer.put(c, 13);
-
-        i += 2;
-      }
-
-      if (i < data.length) {
-        throw 'illegal char at ' + (i + 1);
-      }
-    };
-
-    return _this;
-  };
-
-  //=====================================================================
-  // GIF Support etc.
-  //
-
-  //---------------------------------------------------------------------
-  // byteArrayOutputStream
-  //---------------------------------------------------------------------
-
-  var byteArrayOutputStream = function() {
-
-    var _bytes = [];
-
-    var _this = {};
-
-    _this.writeByte = function(b) {
-      _bytes.push(b & 0xff);
-    };
-
-    _this.writeShort = function(i) {
-      _this.writeByte(i);
-      _this.writeByte(i >>> 8);
-    };
-
-    _this.writeBytes = function(b, off, len) {
-      off = off || 0;
-      len = len || b.length;
-      for (var i = 0; i < len; i += 1) {
-        _this.writeByte(b[i + off]);
-      }
-    };
-
-    _this.writeString = function(s) {
-      for (var i = 0; i < s.length; i += 1) {
-        _this.writeByte(s.charCodeAt(i) );
-      }
-    };
-
-    _this.toByteArray = function() {
-      return _bytes;
-    };
-
-    _this.toString = function() {
-      var s = '';
-      s += '[';
-      for (var i = 0; i < _bytes.length; i += 1) {
-        if (i > 0) {
-          s += ',';
-        }
-        s += _bytes[i];
-      }
-      s += ']';
-      return s;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // base64EncodeOutputStream
-  //---------------------------------------------------------------------
-
-  var base64EncodeOutputStream = function() {
-
-    var _buffer = 0;
-    var _buflen = 0;
-    var _length = 0;
-    var _base64 = '';
-
-    var _this = {};
-
-    var writeEncoded = function(b) {
-      _base64 += String.fromCharCode(encode(b & 0x3f) );
-    };
-
-    var encode = function(n) {
-      if (n < 0) {
-        // error.
-      } else if (n < 26) {
-        return 0x41 + n;
-      } else if (n < 52) {
-        return 0x61 + (n - 26);
-      } else if (n < 62) {
-        return 0x30 + (n - 52);
-      } else if (n == 62) {
-        return 0x2b;
-      } else if (n == 63) {
-        return 0x2f;
-      }
-      throw 'n:' + n;
-    };
-
-    _this.writeByte = function(n) {
-
-      _buffer = (_buffer << 8) | (n & 0xff);
-      _buflen += 8;
-      _length += 1;
-
-      while (_buflen >= 6) {
-        writeEncoded(_buffer >>> (_buflen - 6) );
-        _buflen -= 6;
-      }
-    };
-
-    _this.flush = function() {
-
-      if (_buflen > 0) {
-        writeEncoded(_buffer << (6 - _buflen) );
-        _buffer = 0;
-        _buflen = 0;
-      }
-
-      if (_length % 3 != 0) {
-        // padding
-        var padlen = 3 - _length % 3;
-        for (var i = 0; i < padlen; i += 1) {
-          _base64 += '=';
-        }
-      }
-    };
-
-    _this.toString = function() {
-      return _base64;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // base64DecodeInputStream
-  //---------------------------------------------------------------------
-
-  var base64DecodeInputStream = function(str) {
-
-    var _str = str;
-    var _pos = 0;
-    var _buffer = 0;
-    var _buflen = 0;
-
-    var _this = {};
-
-    _this.read = function() {
-
-      while (_buflen < 8) {
-
-        if (_pos >= _str.length) {
-          if (_buflen == 0) {
-            return -1;
-          }
-          throw 'unexpected end of file./' + _buflen;
-        }
-
-        var c = _str.charAt(_pos);
-        _pos += 1;
-
-        if (c == '=') {
-          _buflen = 0;
-          return -1;
-        } else if (c.match(/^\s$/) ) {
-          // ignore if whitespace.
-          continue;
-        }
-
-        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
-        _buflen += 6;
-      }
-
-      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
-      _buflen -= 8;
-      return n;
-    };
-
-    var decode = function(c) {
-      if (0x41 <= c && c <= 0x5a) {
-        return c - 0x41;
-      } else if (0x61 <= c && c <= 0x7a) {
-        return c - 0x61 + 26;
-      } else if (0x30 <= c && c <= 0x39) {
-        return c - 0x30 + 52;
-      } else if (c == 0x2b) {
-        return 62;
-      } else if (c == 0x2f) {
-        return 63;
-      } else {
-        throw 'c:' + c;
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // gifImage (B/W)
-  //---------------------------------------------------------------------
-
-  var gifImage = function(width, height) {
-
-    var _width = width;
-    var _height = height;
-    var _data = new Array(width * height);
-
-    var _this = {};
-
-    _this.setPixel = function(x, y, pixel) {
-      _data[y * _width + x] = pixel;
-    };
-
-    _this.write = function(out) {
-
-      //---------------------------------
-      // GIF Signature
-
-      out.writeString('GIF87a');
-
-      //---------------------------------
-      // Screen Descriptor
-
-      out.writeShort(_width);
-      out.writeShort(_height);
-
-      out.writeByte(0x80); // 2bit
-      out.writeByte(0);
-      out.writeByte(0);
-
-      //---------------------------------
-      // Global Color Map
-
-      // black
-      out.writeByte(0x00);
-      out.writeByte(0x00);
-      out.writeByte(0x00);
-
-      // white
-      out.writeByte(0xff);
-      out.writeByte(0xff);
-      out.writeByte(0xff);
-
-      //---------------------------------
-      // Image Descriptor
-
-      out.writeString(',');
-      out.writeShort(0);
-      out.writeShort(0);
-      out.writeShort(_width);
-      out.writeShort(_height);
-      out.writeByte(0);
-
-      //---------------------------------
-      // Local Color Map
-
-      //---------------------------------
-      // Raster Data
-
-      var lzwMinCodeSize = 2;
-      var raster = getLZWRaster(lzwMinCodeSize);
-
-      out.writeByte(lzwMinCodeSize);
-
-      var offset = 0;
-
-      while (raster.length - offset > 255) {
-        out.writeByte(255);
-        out.writeBytes(raster, offset, 255);
-        offset += 255;
-      }
-
-      out.writeByte(raster.length - offset);
-      out.writeBytes(raster, offset, raster.length - offset);
-      out.writeByte(0x00);
-
-      //---------------------------------
-      // GIF Terminator
-      out.writeString(';');
-    };
-
-    var bitOutputStream = function(out) {
-
-      var _out = out;
-      var _bitLength = 0;
-      var _bitBuffer = 0;
-
-      var _this = {};
-
-      _this.write = function(data, length) {
-
-        if ( (data >>> length) != 0) {
-          throw 'length over';
-        }
-
-        while (_bitLength + length >= 8) {
-          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
-          length -= (8 - _bitLength);
-          data >>>= (8 - _bitLength);
-          _bitBuffer = 0;
-          _bitLength = 0;
-        }
-
-        _bitBuffer = (data << _bitLength) | _bitBuffer;
-        _bitLength = _bitLength + length;
-      };
-
-      _this.flush = function() {
-        if (_bitLength > 0) {
-          _out.writeByte(_bitBuffer);
-        }
-      };
-
-      return _this;
-    };
-
-    var getLZWRaster = function(lzwMinCodeSize) {
-
-      var clearCode = 1 << lzwMinCodeSize;
-      var endCode = (1 << lzwMinCodeSize) + 1;
-      var bitLength = lzwMinCodeSize + 1;
-
-      // Setup LZWTable
-      var table = lzwTable();
-
-      for (var i = 0; i < clearCode; i += 1) {
-        table.add(String.fromCharCode(i) );
-      }
-      table.add(String.fromCharCode(clearCode) );
-      table.add(String.fromCharCode(endCode) );
-
-      var byteOut = byteArrayOutputStream();
-      var bitOut = bitOutputStream(byteOut);
-
-      // clear code
-      bitOut.write(clearCode, bitLength);
-
-      var dataIndex = 0;
-
-      var s = String.fromCharCode(_data[dataIndex]);
-      dataIndex += 1;
-
-      while (dataIndex < _data.length) {
-
-        var c = String.fromCharCode(_data[dataIndex]);
-        dataIndex += 1;
-
-        if (table.contains(s + c) ) {
-
-          s = s + c;
-
-        } else {
-
-          bitOut.write(table.indexOf(s), bitLength);
-
-          if (table.size() < 0xfff) {
-
-            if (table.size() == (1 << bitLength) ) {
-              bitLength += 1;
-            }
-
-            table.add(s + c);
-          }
-
-          s = c;
-        }
-      }
-
-      bitOut.write(table.indexOf(s), bitLength);
-
-      // end code
-      bitOut.write(endCode, bitLength);
-
-      bitOut.flush();
-
-      return byteOut.toByteArray();
-    };
-
-    var lzwTable = function() {
-
-      var _map = {};
-      var _size = 0;
-
-      var _this = {};
-
-      _this.add = function(key) {
-        if (_this.contains(key) ) {
-          throw 'dup key:' + key;
-        }
-        _map[key] = _size;
-        _size += 1;
-      };
-
-      _this.size = function() {
-        return _size;
-      };
-
-      _this.indexOf = function(key) {
-        return _map[key];
-      };
-
-      _this.contains = function(key) {
-        return typeof _map[key] != 'undefined';
-      };
-
-      return _this;
-    };
-
-    return _this;
-  };
-
-  var createDataURL = function(width, height, getPixel) {
-    var gif = gifImage(width, height);
-    for (var y = 0; y < height; y += 1) {
-      for (var x = 0; x < width; x += 1) {
-        gif.setPixel(x, y, getPixel(x, y) );
-      }
-    }
-
-    var b = byteArrayOutputStream();
-    gif.write(b);
-
-    var base64 = base64EncodeOutputStream();
-    var bytes = b.toByteArray();
-    for (var i = 0; i < bytes.length; i += 1) {
-      base64.writeByte(bytes[i]);
-    }
-    base64.flush();
-
-    return 'data:image/gif;base64,' + base64;
-  };
-
-  //---------------------------------------------------------------------
-  // returns qrcode function.
-
-  return qrcode;
-}();
-
-// multibyte support
-!function() {
-
-  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
-    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
-    function toUTF8Array(str) {
-      var utf8 = [];
-      for (var i=0; i < str.length; i++) {
-        var charcode = str.charCodeAt(i);
-        if (charcode < 0x80) utf8.push(charcode);
-        else if (charcode < 0x800) {
-          utf8.push(0xc0 | (charcode >> 6),
-              0x80 | (charcode & 0x3f));
-        }
-        else if (charcode < 0xd800 || charcode >= 0xe000) {
-          utf8.push(0xe0 | (charcode >> 12),
-              0x80 | ((charcode>>6) & 0x3f),
-              0x80 | (charcode & 0x3f));
-        }
-        // surrogate pair
-        else {
-          i++;
-          // UTF-16 encodes 0x10000-0x10FFFF by
-          // subtracting 0x10000 and splitting the
-          // 20 bits of 0x0-0xFFFFF into two halves
-          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
-            | (str.charCodeAt(i) & 0x3ff));
-          utf8.push(0xf0 | (charcode >>18),
-              0x80 | ((charcode>>12) & 0x3f),
-              0x80 | ((charcode>>6) & 0x3f),
-              0x80 | (charcode & 0x3f));
-        }
-      }
-      return utf8;
-    }
-    return toUTF8Array(s);
-  };
-
-}();
-
-(function (factory) {
-  if (typeof define === 'function' && define.amd) {
-      define([], factory);
-  } else if (typeof exports === 'object') {
-      module.exports = factory();
-  }
-}(function () {
-    return qrcode;
-}));
-</script>
-<script>
-(()=>{
-  const $=id=>document.getElementById(id);
-  const box=document.createElement('div');box.id='qr-box';box.hidden=true;
-  box.innerHTML='<div id="qr-img" role="img" aria-label="加入房間的 QR Code"></div><div id="qr-tip"></div>';
-  document.querySelector('.invite-row').after(box);
-  let last='';
-  function draw(){
-    const code=$('lobby-code').textContent.trim(),url=$('invite-link').value;
-    box.hidden=!/^[A-Z0-9]{5}$/.test(code);
-    if(box.hidden||url===last)return;
-    last=url;
-    const online=/^https?:$/.test(location.protocol)&&!['localhost','127.0.0.1'].includes(location.hostname);
-    $('qr-img').hidden=!online;
-    if(!online){$('qr-tip').textContent='要用手機掃描加入，請先把遊戲放到網路上（https 網址）。';return}
-    const q=qrcode(0,'M');q.addData(url);q.make();
-    $('qr-img').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true});
-    $('qr-tip').textContent='用手機掃描加入房間';
-  }
-  new MutationObserver(draw).observe($('lobby-seats'),{childList:true});
-})();
 </script>
 </body>
 </html>
