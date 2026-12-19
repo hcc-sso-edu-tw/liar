@@ -1166,7 +1166,10 @@ const Game={
     const s=state,n=s.players.length,d=Deck.shuffle(Deck.build(n));
     /* Deal exactly 5 cards per alive player; total in play <= 40. */
     s.players.forEach(p=>{p.hand=p.alive?d.splice(0,5):[]});
-    Object.assign(s,{target:pick(['King','Queen','Ace']),last:null,reveal:null,pile:0,busy:false,msg:'New round.',deal:true,fresh:false,flipped:0,no:(s.no||0)+1});
+    const target=pick(['King','Queen','Ace']);
+    /* How many cards count as true for this target (rank + jokers) in the full deck. */
+    const trueCount=d.concat(...s.players.map(p=>p.hand)).filter(c=>c&&(c.rank===target||c.rank==='Joker')).length;
+    Object.assign(s,{target,trueCount,last:null,reveal:null,pile:0,busy:false,msg:'New round.',deal:true,fresh:false,flipped:0,no:(s.no||0)+1});
     s.selected.clear();
     s.busy=true;
     Net.fx('intro',s.no,s.target);
@@ -1183,13 +1186,26 @@ const Game={
     this.place(i,this.choose(i));
   },
   doubts(i){
+    /* Decide whether this CPU challenges the last play. Playing 2–3 cards is common and must NOT force a call. */
     const s=state,me=s.players[i],l=s.last,who=s.players[l.by],n=l.cards.length;
-    const left=8-me.hand.filter(c=>ok(c,s.target)).length;
-    if(s.difficulty==='Easy')return Math.random()<.22;
-    if(n>left)return true;
-    let x=n/left*1.2+.12+Math.random()*.2;
-    if(!who.hand.length)x+=.12;
-    if(s.difficulty==='Hard'){const ch=s.chambers||6;x+=((who.lies+1)/(who.shown+2)-.5)*.6;x-=(1/(Math.max(1,ch-me.shots))-.25)*.25}
+    const mineTrue=me.hand.filter(c=>ok(c,s.target)).length;
+    const totalTrue=Math.max(2,s.trueCount|0||8);
+    /* Only auto-call when the claim is impossible given cards this AI holds. */
+    const maxOthersCanHold=Math.max(0,totalTrue-mineTrue);
+    if(n>maxOthersCanHold)return true;
+    if(s.difficulty==='Easy')return Math.random()<(n===1?0.12:n===2?0.16:0.2);
+    /* Soft suspicion: count of cards is a mild signal only. */
+    let x=0.1+Math.random()*0.14;
+    if(n===2)x+=0.05;
+    else if(n===3)x+=0.1;
+    /* Slightly more wary when few true cards could still be out. */
+    if(maxOthersCanHold<=2&&n>=2)x+=0.08;
+    if(!who.hand.length)x+=0.1;
+    if(s.difficulty==='Hard'){
+      const ch=s.chambers||6;
+      x+=((who.lies+1)/(who.shown+2)-.5)*.4;
+      x-=(1/(Math.max(1,ch-me.shots))-.25)*.2;
+    }
     return x>AI_for(i).nerve;
   },
   choose(i){
@@ -1199,7 +1215,11 @@ const Game={
     if(s.difficulty==='Hard')rate*=1-s.players[i].shots/8;
     const lie=bad.length&&(!good.length||Math.random()<rate),from=Deck.shuffle(lie?[...bad]:[...good]);
     if(!lie)from.sort((a,b)=>(a.rank==='Joker')-(b.rank==='Joker'));
-    return from.slice(0,1+(Math.random()<(i===2?.65:.4))+(Math.random()<.15));
+    /* Prefer 1 card; 2–3 cards only sometimes so tables do not always look like multi-card bluffs. */
+    let count=1;
+    if(from.length>1&&Math.random()<(s.difficulty==='Easy'?0.45:0.32))count++;
+    if(from.length>2&&Math.random()<0.12)count++;
+    return from.slice(0,count);
   },
   place(i,cards){
     const s=state,p=s.players[i];
