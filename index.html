@@ -1574,6 +1574,7 @@ if(![2,3,4,5,6,7,8].includes(settings.tableSize|0))settings.tableSize=4;
 if(![1,2,3,4,5,6].includes(settings.chambers|0))settings.chambers=6;
 if(![0,15,30,45].includes(settings.turnTimer|0))settings.turnTimer=0;
 settings.allowSpectators=settings.allowSpectators!==false;settings.specChat=settings.specChat!==false;
+settings.lang=settings.lang==='en'?'en':'zh';settings.speak=settings.speak!==false;
 settings.privateRoom=!!settings.privateRoom;
 settings.roomPass=String(settings.roomPass||'').replace(/[\u0000-\u001f\u007f]/g,'').slice(0,24);
 settings.joinPass=String(settings.joinPass||'').replace(/[\u0000-\u001f\u007f]/g,'').slice(0,24);
@@ -1888,7 +1889,7 @@ const Game={
     s.msg=`${p.name}: “${cards.length} ${s.target}${cards.length>1?'s':''}.”`;
     Timer.clear();
     if(i&&!p.human&&!p.remote&&Math.random()<0.3){
-      const taunt=pick(EMO_R);
+      const taunt=pick(Emotes.reactions);
       setTimeout(()=>{if(state===s&&!s.final)Net.emote(i,taunt)},450+Math.random()*500|0);
     }
     this.turn(this.next(i));return true;
@@ -1913,7 +1914,7 @@ const Game={
     s.msg=bang?`Bang. ${p.name} is out.`:`Click. ${p.name} survives.`;
     Net.fx('result',bang,s.msg);
     const aliveAi=s.players.map((p,idx)=>idx).filter(idx=>idx&&s.players[idx].alive&&!s.players[idx].remote&&!s.players[idx].human);
-    if(aliveAi.length)Net.emote(pick(aliveAi),pick(EMO_R));
+    if(aliveAi.length)Net.emote(pick(aliveAi),pick(Emotes.reactions));
     if(!await wait(1800,s))return;
     Net.fx('hide');
     UI.table();UI.hand();
@@ -1931,7 +1932,7 @@ const Game={
   aiGG(){
     const s=state,ai=s.players.map((p,i)=>i).filter(i=>i&&!s.players[i].human);if(!ai.length)return;
     const k=pick(ai),won=s.final.players[0].rank===1;
-    setTimeout(()=>{if(state===s&&s.final)Net.emote(k,pick(won?['🤝 GG','👏 Well played','😭 Unlucky']:['😎 Too easy','🤝 GG','🔥 Bring it']))},1700);
+    setTimeout(()=>{if(state===s&&s.final)Net.emote(k,pick(emoGG(won)))},1700);
   },
   mine(){return !!state&&!state.spec&&!state.busy&&state.current===0&&state.players[0].alive&&!(Net.role==='guest'&&(Net.retrying||!Net.host||!Net.host.open))},
   toggle(id){if(!this.mine())return;const s=state.selected;if(s.has(id))s.delete(id);else if(s.size<3){s.add(id);try{Audio_.play('select')}catch{}}UI.update()},
@@ -2037,6 +2038,35 @@ const DEFAULT_CHAT=[
   '🤡 Cope harder','💀 Get good','😂 Free win','😏 Trust me bro',
   '🗑️ That was bad','👀 Watching you fold','🥱 Wake me up','🔥 One shot left'
 ];
+const EMO_LISTS={
+  zh:{
+    r:['😎 太簡單了','🤡 想得美','💀 菜就多練','😂 抓到你了','😏 太好猜了',
+       '🗑️ 爛透的虛張聲勢','👀 我就知道','🥱 好無聊','🔥 吃子彈吧','🤥 說謊精被抓到',
+       '🤡 笑死','💅 就這？','🤭 哎呀','😈 好好享受那聲喀','📉 差距太大了','🫡 不用再戰了'],
+    c:['🤡 繼續硬撐啊','💀 多練練吧','😂 白送的勝利','😏 相信我啦',
+       '🗑️ 剛剛那手很爛','👀 看你怎麼慘敗','🥱 叫醒我吧','🔥 只剩一顆子彈'],
+    ggWin:['🤝 打得好','👏 佩服佩服','😭 運氣不好'],
+    ggLose:['😎 太簡單了','🤝 打得好','🔥 再來啊']
+  },
+  en:{r:DEFAULT_EMO_R,c:DEFAULT_CHAT,ggWin:['🤝 GG','👏 Well played','😭 Unlucky'],ggLose:['😎 Too easy','🤝 GG','🔥 Bring it']}
+};
+const emoLang=()=>settings.lang==='en'?'en':'zh';
+const emoT=(zh,en)=>emoLang()==='en'?en:zh;
+const emoGG=won=>EMO_LISTS[emoLang()][won?'ggWin':'ggLose'];
+/* Read an emote aloud with the device voice (follows the sound switch). */
+function speakEmote(text){
+  try{
+    if(settings.speak===false||!settings.sound||Audio_.muted||!('speechSynthesis' in window))return;
+    const say=String(text).replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u2660-\u2667]/gu,'').replace(/\s+/g,' ').trim();
+    if(!say)return;
+    const lang=/[\u3400-\u9fff]/.test(say)?'zh-TW':'en-US',u=new SpeechSynthesisUtterance(say);
+    u.lang=lang;u.volume=Math.max(.4,Math.min(1,Audio_.vol||1));
+    const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang===lang)||vs.find(x=>x.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2)));
+    if(v)u.voice=v;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch{}
+}
+document.addEventListener('pointerdown',()=>{try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch{}},{once:true});
 const cleanEmote=s=>{
   s=String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim();
   if(s.length<1||s.length>28)return '';
@@ -2050,8 +2080,8 @@ const Emotes={
       if(Array.isArray(raw))custom=raw.map(cleanEmote).filter(Boolean).slice(0,24);
     }catch{}
     this.custom=custom;
-    this.reactions=[...DEFAULT_EMO_R];
-    this.chat=[...DEFAULT_CHAT];
+    this.reactions=[...EMO_LISTS[emoLang()].r];
+    this.chat=[...EMO_LISTS[emoLang()].c];
     this.all=[...new Set([...this.reactions,...this.chat,...this.custom])];
     return this;
   },
@@ -2083,19 +2113,19 @@ const Emotes={
     if(!box)return;
     const escE=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const btn=e=>`<button type="button" class="btn small" data-emo="${escE(e)}">${escE(e)}</button>`;
-    const cbtn=e=>`<span class="emo-item"><button type="button" class="btn small" data-emo="${escE(e)}">${escE(e)}</button><button type="button" class="icon-btn small emo-del" data-a="emodel" data-e="${escE(e)}" aria-label="Remove emote" title="Remove">×</button></span>`;
+    const cbtn=e=>`<span class="emo-item"><button type="button" class="btn small" data-emo="${escE(e)}">${escE(e)}</button><button type="button" class="icon-btn small emo-del" data-a="emodel" data-e="${escE(e)}" aria-label="${emoT('移除表情','Remove emote')}" title="${emoT('移除','Remove')}">×</button></span>`;
     box.innerHTML=
-      `<p class="qh">Taunts</p><div class="qg">${this.reactions.map(btn).join('')}</div>`+
-      `<p class="qh">Quick chat</p><div class="qg">${this.chat.map(btn).join('')}</div>`+
-      `<p class="qh">Custom <small>(saved on this device)</small></p>`+
-      `<div class="qg custom-emos">${(this.custom||[]).length?this.custom.map(cbtn).join(''):'<span class="fine">None yet — add one below.</span>'}</div>`+
-      `<div class="emo-add"><input id="emo-new" maxlength="28" placeholder="Add your own taunt…" autocomplete="off"><button type="button" class="btn small primary" data-a="emoadd">Add</button></div>`;
+      `<p class="qh">${emoT('嘲諷','Taunts')}</p><div class="qg">${this.reactions.map(btn).join('')}</div>`+
+      `<p class="qh">${emoT('快速回話','Quick lines')}</p><div class="qg">${this.chat.map(btn).join('')}</div>`+
+      `<p class="qh">${emoT('自訂','Custom')} <small>${emoT('（存在此裝置）','(saved on this device)')}</small></p>`+
+      `<div class="qg custom-emos">${(this.custom||[]).length?this.custom.map(cbtn).join(''):`<span class="fine">${emoT('還沒有，請在下方新增。','None yet — add one below.')}</span>`}</div>`+
+      `<div class="emo-add"><input id="emo-new" maxlength="28" placeholder="${emoT('新增自訂嘲諷…','Add your own taunt…')}" autocomplete="off"><button type="button" class="btn small primary" data-a="emoadd">${emoT('新增','Add')}</button></div>`;
     const inp=$('emo-new');
     if(inp)inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();try{actions.emoadd()}catch{}}});
   }
 };
 Emotes.load();
-const EMO_R=DEFAULT_EMO_R,CHAT=DEFAULT_CHAT,EMO=Emotes.all,PREFIX='liarsbar-v1-',emoAt={};
+const PREFIX='liarsbar-v1-',emoAt={};
 Object.assign(FX,{
   callout(text,target){
     const b=$('banner');b.textContent=text;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');Audio_.play('liar');
@@ -2119,7 +2149,7 @@ Object.assign(FX,{
       return `<tr class="${you?'me':''}${p.rank===1?' first':''}"><td>${medal[p.rank-1]||p.rank}</td><td class="pn"><span class="mini">${face(p.look)}</span><span>${esc(p.name)}${you?' <small>(you)</small>':''}${p.human?'':' <small>CPU</small>'}</span></td><td>${p.rank===1?'Survived':`Out in round ${p.out}`}</td><td>${p.shots}/${sum.chambers||6}</td><td>${p.bluffOk}</td><td>${p.callOk}</td></tr>`}).join('');
     const tot=k=>sum.players.reduce((a,p)=>a+p[k],0),stat=(k,v)=>`<div class="pcell"><b>${v}</b><span>${k}</span></div>`;
     const xp=rec?`<div class="xpbox"><div class="xprow"><b>+${rec.gain} XP</b><span>Level ${rec.lv.L} · ${Profile.title(rec.lv.L)}</span><span>${rec.streak>1?'🔥 '+rec.streak+' win streak':''}</span></div><div class="xpbar"><i style="width:${rec.lv.pct}%"></i></div>${rec.unlocked.length?`<div class="newach">${rec.unlocked.map(a=>`<span>${a.icon} ${esc(a.name)}</span>`).join('')}</div>`:''}</div>`:'';
-    const react=spec?'':['🤡 Cope','💀 Skill issue','😏 Too easy'].map(e=>`<button class="btn small" data-emo="${e}" type="button">${e}</button>`).join('');
+    const react=spec?'':[Emotes.reactions[10],Emotes.reactions[2],Emotes.reactions[0]].map(e=>`<button class="btn small" data-emo="${e}" type="button">${e}</button>`).join('');
     const acts=spec?'<button class="btn" data-a="specqueue" type="button">Request seat next game</button><button class="btn primary" data-a="menu" type="button">Main menu</button>'
       :host?`<button class="btn primary" data-a="restart" type="button">Play again</button>${Net.role==='host'?'<button class="btn" data-a="backroom" type="button">Back to room</button>':''}<button class="btn" data-a="menu" type="button">Main menu</button>`
       :'<button id="btn-rematch" class="btn primary" data-a="rematch" type="button">Request rematch</button><button class="btn" data-a="menu" type="button">Main menu</button>';
@@ -2545,7 +2575,7 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
         if(!state||!(m.seq>this.lastSeq))return;const sum=cleanSum(m.sum);if(!sum)return;
         this.lastSeq=m.seq;this.overGid=sum.gid;if(this.spec)sum.spec=true;
         FX.over(sum,sum.spec?null:Profile.record(sum));return}
-      case 'emote':if(Emotes.isValid(m.e)&&Number.isInteger(m.seat)&&m.seat>=0&&m.seat<8)bubble(m.seat,cleanEmote(m.e));return;
+      case 'emote':if(Emotes.isValid(m.e)&&Number.isInteger(m.seat)&&m.seat>=0&&m.seat<8){const t=cleanEmote(m.e);bubble(m.seat,t);speakEmote(t)}return;
       case 'chat':if(typeof m.line==='string')toast(cleanName(m.line,140),'');return;
       case 'lobby':{
         if(!Array.isArray(m.seats)||!(m.seq>this.lastSeq))return;
@@ -2575,7 +2605,7 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
     }
   },
   emote(k,e){
-    e=cleanEmote(e);if(!state||!Emotes.isValid(e)||Date.now()-(emoAt[k]||0)<1500)return;emoAt[k]=Date.now();bubble(k,e);
+    e=cleanEmote(e);if(!state||!Emotes.isValid(e)||Date.now()-(emoAt[k]||0)<1500)return;emoAt[k]=Date.now();bubble(k,e);speakEmote(e);
     if(this.role==='guest'){if(k===0&&this.host&&this.host.open)this.host.send({t:'emote',e})}
     else{
       const n=(state&&state.players&&state.players.length)||4;
@@ -2585,7 +2615,7 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
       if(k===0&&!state.spec&&!state.final){
         const aliveAi=state.players.map((p,idx)=>idx).filter(idx=>idx&&state.players[idx].alive&&!state.players[idx].remote&&!state.players[idx].human);
         if(aliveAi.length&&Math.random()<0.75){
-          const reply=pick(EMO_R);
+          const reply=pick(Emotes.reactions);
           const who=pick(aliveAi);
           setTimeout(()=>{if(state&&!state.final)this.emote(who,reply)},700+Math.random()*900|0);
         }
@@ -2594,7 +2624,13 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
   }
 };
 const draw=UI.table;UI.table=()=>{if(!state)return;const fresh=state.fresh;draw.call(UI);if(Net.role==='host')Net.sync(fresh)};
-Emotes.renderPicker();
+function applyEmoLang(){
+  Emotes.load();Emotes.renderPicker();
+  const gb=document.querySelector('.gb-right [data-a="emotes"]');if(gb)gb.textContent=emoT('表情','Emotes');
+  const hd=document.querySelector('#picker .chat-head span');if(hd)hd.textContent=emoT('表情','Emotes');
+  const pk=$('picker');if(pk)pk.setAttribute('aria-label',emoT('表情','Emotes'));
+}
+applyEmoLang();
 
 /* ================= Profiles, stats, local leaderboard =================
  * Identity is a stable local player id (pid), not display name.
@@ -2779,7 +2815,7 @@ restart:()=>{$('dlg').close();Game.start()},play:()=>Game.play(),liar:()=>Game.l
   sound:()=>{settings.sound=!settings.sound;try{Audio_.setMuted(!settings.sound)}catch{}UI.prefs();if(settings.sound)Audio_.play('ui');if($('dlg').open&&$('body').querySelector('[data-av]')){$('dlg').close();actions.settings()}},
   calm:()=>{settings.calm=!settings.calm;UI.prefs();$('dlg').close();actions.settings()},
   close:()=>{$('dlg').close()},
-  settings:()=>{UI.modal(`<h2>Settings</h2><p>Name</p><input id="set-name" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Enter your name" value="${esc(settings.name||'')}"><p>Avatar</p><div class="row">${LOOKS.map((_,i)=>`<button type="button" class="pick" data-av="${i}" aria-label="Avatar ${i+1}" aria-pressed="${i===settings.avatar}">${face(i)}</button>`).join('')}</div><div class="row"><button class="btn" data-a="sound">Sound: ${settings.sound?'on':'off'}</button><button class="btn" data-a="calm">Animations: ${settings.calm?'off':'on'}</button></div><p class="settings-sec">Volume</p><input id="set-vol" type="range" min="0" max="100" value="${Math.round((Audio_.vol||0.7)*100)}" aria-label="Master volume"><p class="fine" id="vol-label">${Math.round((Audio_.vol||0.7)*100)}%</p><p class="settings-sec">Keyboard</p><p class="fine">1–5 select card · Enter/Space play · L call LIAR · M mute · Esc close · ? help</p>`);$('set-name').oninput=e=>{const v=e.target.value;settings.name=v;$('name-input').value=v;Store.set('settings',settings);Profile.refreshMenu()};const vol=$('set-vol');if(vol)vol.oninput=e=>{Audio_.setVol((+e.target.value)/100);const lb=$('vol-label');if(lb)lb.textContent=e.target.value+'%';if(settings.sound)Audio_.play('ui')}},
+  settings:()=>{UI.modal(`<h2>Settings</h2><p>Name</p><input id="set-name" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Enter your name" value="${esc(settings.name||'')}"><p>Avatar</p><div class="row">${LOOKS.map((_,i)=>`<button type="button" class="pick" data-av="${i}" aria-label="Avatar ${i+1}" aria-pressed="${i===settings.avatar}">${face(i)}</button>`).join('')}</div><div class="row"><button class="btn" data-a="sound">Sound: ${settings.sound?'on':'off'}</button><button class="btn" data-a="calm">Animations: ${settings.calm?'off':'on'}</button></div><p class="settings-sec">Emotes / 表情</p><p>Language / 語言</p><select id="set-emolang"><option value="zh"${emoLang()==='zh'?' selected':''}>中文</option><option value="en"${emoLang()==='en'?' selected':''}>English</option></select><div class="switch-row"><span>Read emotes aloud / 朗讀表情</span><input id="set-speak" type="checkbox"${settings.speak!==false?' checked':''}></div><p class="settings-sec">Volume</p><input id="set-vol" type="range" min="0" max="100" value="${Math.round((Audio_.vol||0.7)*100)}" aria-label="Master volume"><p class="fine" id="vol-label">${Math.round((Audio_.vol||0.7)*100)}%</p><p class="settings-sec">Keyboard</p><p class="fine">1–5 select card · Enter/Space play · L call LIAR · M mute · Esc close · ? help</p>`);$('set-name').oninput=e=>{const v=e.target.value;settings.name=v;$('name-input').value=v;Store.set('settings',settings);Profile.refreshMenu()};$('set-emolang').onchange=e=>{settings.lang=e.target.value==='en'?'en':'zh';Store.set('settings',settings);applyEmoLang()};$('set-speak').onchange=e=>{settings.speak=e.target.checked;Store.set('settings',settings);if(settings.speak)speakEmote(Emotes.reactions[0])};const vol=$('set-vol');if(vol)vol.oninput=e=>{Audio_.setVol((+e.target.value)/100);const lb=$('vol-label');if(lb)lb.textContent=e.target.value+'%';if(settings.sound)Audio_.play('ui')}},
   options:()=>{UI.modal(`<h2>Game Options</h2>
       <p class="settings-sec">Table size</p>
       <p class="settings-note">Number of seats at the table (2 to 8). Empty seats are filled by computer players. Each player is dealt 5 cards (max 40 cards in play).</p>
