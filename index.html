@@ -2329,11 +2329,7 @@ Object.assign(FX,{
   /* heartbeat that speeds up before the reveal */
   suspense(ms){
     ms=Math.max(600,Math.min(3500,ms|0||2000));
-    const t=$('table'),old=document.querySelector('.susp');if(old)old.remove();
-    const o=document.createElement('div');o.className='susp';o.innerHTML='<b></b>';o.firstChild.textContent=emoT('翻牌中…','Revealing…');document.body.append(o);
-    if(!settings.calm&&t){t.classList.add('suspense');setTimeout(()=>t.classList.remove('suspense'),ms+80)}
     [0,.3,.52,.68,.8,.9].forEach(f=>setTimeout(()=>{Audio_.play('beat');try{if(!settings.calm&&navigator.vibrate)navigator.vibrate([35,60,25])}catch{}},f*ms));
-    setTimeout(()=>o.remove(),ms);
   },
   /* replay of what was really played, with an automatic taunt */
   verdict(lied,ranks,n,target,who,caller,ti){
