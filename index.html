@@ -1019,6 +1019,33 @@ button,.btn,.card,.mitem,.msmall,.pick,.sw{touch-action:manipulation;-webkit-tap
 .newach span{padding:4px 10px;border-radius:999px;background:rgba(var(--acc-rgb),.25);font-size:12px;animation:slam .5s ease backwards}
 .rfeed{min-height:0;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px;margin:6px 0}
 .reacts{margin:6px 0}
+.susp{position:fixed;inset:0;z-index:15;pointer-events:none;display:grid;place-items:center;background:radial-gradient(circle,transparent 25%,rgba(120,10,10,.5));animation:susp-in .3s both}
+.susp b{font-size:clamp(28px,8vw,56px);letter-spacing:.12em;color:#fff;text-shadow:0 0 24px var(--danger),0 2px 0 #000;animation:throb-t .6s ease-in-out infinite}
+@keyframes susp-in{from{opacity:0}}@keyframes throb-t{50%{scale:1.12;opacity:.7}}
+#table.suspense{animation:throb .6s ease-in-out infinite}@keyframes throb{50%{filter:brightness(.75) saturate(1.3)}}
+.rv-row{display:flex;gap:10px;justify-content:center}.rv-row .card{--cw:min(26vw,22dvh,120px)}
+.rv-good{box-shadow:0 0 0 3px var(--ok),0 0 18px var(--ok)}.rv-bad{box-shadow:0 0 0 3px var(--danger),0 0 18px var(--danger)}
+#fx.caught h2{color:var(--danger)}#fx.honest h2{color:var(--ok)}
+.rv-claim{font-size:15px}.rv-taunt{font-size:clamp(20px,5.5vw,30px);font-weight:700;color:var(--gold2)!important;animation:slam .4s cubic-bezier(.2,.9,.3,1.5)}
+.hold-btn{position:relative;width:132px;height:132px;border-radius:50%;border:0;background:radial-gradient(circle,#3a1210,#12090a);color:#fff;font:800 14px/1.2 inherit;letter-spacing:.06em;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 0 28px rgba(228,87,79,.45);animation:holdpulse 1s ease-in-out infinite}
+.hold-btn .hold-ring{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg}.hold-btn circle{fill:none;stroke-width:7}.hold-btn .rt{stroke:rgba(255,255,255,.18)}.hold-btn .rp{stroke:var(--danger);stroke-linecap:round}
+.hold-btn span{position:relative}.hold-btn.on{scale:.94;animation:none}.hold-btn:disabled{opacity:.7}
+@keyframes holdpulse{50%{box-shadow:0 0 44px rgba(228,87,79,.8);scale:1.04}}
+#fx:has(.hold-btn) .gun{width:min(62vw,270px,34dvh)}
+.pips{display:flex;gap:8px;justify-content:center}.pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold2);background:var(--gold2)}.pips i.sp{background:transparent;opacity:.4}
+#fx .odds{font-size:13px;max-width:92vw}
+.ghostbar{margin:6px 0 4px;padding:8px 10px;border-radius:14px;background:rgba(150,120,255,.10);border:1px dashed rgba(190,170,255,.5);text-align:left}
+.gh-t{font-weight:700;font-size:14px}.gh-t small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
+.gh-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.gh-c{display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.gh-c.sel{border-color:var(--gold2);box-shadow:0 0 10px rgba(236,209,138,.5)}.gh-n{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.gh-s{font-size:12px;color:var(--muted)}.gh-s b{color:var(--gold2)}
+.emo.ghost{opacity:.85;border-style:dashed;filter:drop-shadow(0 0 8px #b9a6ff)}
+.badge.haunt{animation:haunt 1.2s ease-out}@keyframes haunt{0%,100%{translate:0}15%{translate:-6px 0;filter:drop-shadow(0 0 14px #b9a6ff)}30%{translate:6px 0}45%{translate:-5px 0}60%{translate:4px 0}}
+.ghost-float{position:fixed;z-index:60;translate:-50% 0;font-size:34px;pointer-events:none;animation:gfloat 1.6s ease-out both}@keyframes gfloat{from{opacity:0;scale:.4}20%{opacity:1}to{opacity:0;translate:-50% -70px;scale:1.3}}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.award{display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;background:rgba(236,209,138,.08);border:1px solid var(--line)}
+.award .ai{font-size:24px}.award b{display:block;font-size:13px;color:var(--gold2)}.award span:not(.ai){display:block;font-size:12px;color:var(--muted);line-height:1.25}
+@media(max-width:420px){.awards{grid-template-columns:1fr}}
 .row{flex-wrap:wrap}
 .achbox{top:calc(12px + env(safe-area-inset-top,0px));left:auto;right:12px;transform:none;width:min(320px,calc(100vw - 24px));z-index:95}
 .achbox .toast.ach{padding:10px 12px}
@@ -1523,7 +1550,7 @@ body.noanim .pl.offline .badge { animation: none; }
   <div class="table" id="table"></div>
   <div class="me-area"><div class="me-bar"><div class="pl bottom" id="pl-bottom"></div><div id="hint" class="status-text" role="status" aria-live="polite"></div>
       <button class="btn primary small" data-a="play" id="play" type="button">Play Cards</button><button class="btn danger small" data-a="liar" id="liar" type="button" disabled>LIAR!</button></div>
-    <div id="hand" class="hand" aria-label="Your hand"></div></div>
+    <div id="ghostbar" class="ghostbar" hidden></div><div id="hand" class="hand" aria-label="Your hand"></div></div>
 </section>
 </main>
 <aside id="picker" class="chat-panel" aria-label="Emotes"><div class="chat-head"><span>Emotes</span><button class="icon-btn small" data-a="emotes" type="button" aria-label="Close">X</button></div><div class="quick"></div></aside>
@@ -1548,7 +1575,7 @@ body.noanim .pl.offline .badge { animation: none; }
 const $=id=>document.getElementById(id);
 const FX={
   show(html){const f=$('fx');f.className='';f.innerHTML=html;f.hidden=false},
-  hide(){$('fx').hidden=true},
+  hide(){if(this.unhold)this.unhold();if(this.heartLoop)this.heartLoop(false);$('fx').hidden=true},
   gun(k){
     /* head-on cylinder: chamber k stops under the hammer, earlier ones are spent */
     const at=(n,r,off=0)=>{const a=(n*60+off-90)*Math.PI/180;return `cx="${150+r*Math.cos(a)}" cy="${170+r*Math.sin(a)}"`};
@@ -1604,7 +1631,7 @@ function cleanSum(s){
   const np=s.players.length;if(np<2||np>8)return null;
   const n=(v,a,b)=>Math.max(a,Math.min(b,v|0));
   return{gid:cleanName(s.gid,12),rounds:n(s.rounds,0,99),diff:['Easy','Normal','Hard'].includes(s.diff)?s.diff:'Normal',chambers:n(s.chambers,1,6)||6,dur:n(s.dur,0,86400),outs:n(s.outs,0,np-1),mode:'guest',
-    players:s.players.map(p=>({name:cleanName(p&&p.name,16)||'Player',look:n(p&&p.look,0,3),human:!!(p&&p.human),lv:n(p&&p.lv,0,99),alive:!!(p&&p.alive),rank:n(p&&p.rank,1,np),out:n(p&&p.out,0,99),shots:n(p&&p.shots,0,6),bluffOk:n(p&&p.bluffOk,0,99),callOk:n(p&&p.callOk,0,99),callBad:n(p&&p.callBad,0,99),caught:n(p&&p.caught,0,99)}))};
+    players:s.players.map(p=>({name:cleanName(p&&p.name,16)||'Player',look:n(p&&p.look,0,3),human:!!(p&&p.human),lv:n(p&&p.lv,0,99),alive:!!(p&&p.alive),rank:n(p&&p.rank,1,np),out:n(p&&p.out,0,99),shots:n(p&&p.shots,0,6),bluffOk:n(p&&p.bluffOk,0,99),callOk:n(p&&p.callOk,0,99),callBad:n(p&&p.callBad,0,99),caught:n(p&&p.caught,0,99),truth:n(p&&p.truth,0,99),ghost:n(p&&p.ghost,0,99)}))};
 }
 const Audio_={
   ctx:null,master:null,ready:false,queue:[],
@@ -1653,6 +1680,8 @@ const Audio_={
       bang:()=>{N(.55,{vol:.55,lp:2500});T(90,.45,{to:30,vol:.3})},
       tick:()=>T(1200,.03,{type:'square',vol:.045}),
       heart:()=>{T(90,.12,{type:'sine',vol:.1});N(.08,{vol:.12,lp:400})},
+      boo:()=>{T(420,.7,{type:'sine',to:170,vol:.07});T(300,.7,{type:'triangle',to:110,vol:.05,at:.08});N(.4,{vol:.06,lp:900,at:.1})},
+      beat:()=>{T(72,.17,{type:'sine',to:44,vol:.28});N(.07,{vol:.14,lp:300});T(62,.15,{type:'sine',to:40,vol:.2,at:.15})},
       queen:()=>{T(55,.8,{type:'sawtooth',vol:.07});T(880,.4,{type:'sine',vol:.03,at:.1});T(1320,.35,{type:'sine',vol:.02,at:.2})},
       moon:()=>{T(110,1.2,{type:'sine',vol:.06,to:165});T(220,1.2,{type:'triangle',vol:.04,at:.05,to:330})},
       ach:()=>[784,988,1319].forEach((f,i)=>T(f,.22,{type:'triangle',vol:.07,at:i*.1})),
@@ -1778,7 +1807,7 @@ const Game={
     const looks=[settings.avatar];
     while(names.length<size){names.push(cpuNames.shift()||('CPU '+(names.length+1)));looks.push(names.length%4);}
     const chambers=Math.max(1,Math.min(6,settings.chambers|0||6));
-    state={gid:Math.random().toString(36).slice(2,8),t0:Date.now(),out:[],st:Array.from({length:size},()=>({bluffOk:0,callOk:0,callBad:0,caught:0})),difficulty:settings.diff,selected:new Set(),tableSize:size,chambers,
+    state={gid:Math.random().toString(36).slice(2,8),t0:Date.now(),out:[],st:Array.from({length:size},()=>({bluffOk:0,callOk:0,callBad:0,caught:0,ghost:0})),difficulty:settings.diff,selected:new Set(),tableSize:size,chambers,guess:{},booAt:{},aimLock:false,
       players:names.map((name,i)=>({name,look:looks[i]&3,human:i===0,lv:0,alive:true,shots:0,bullet:1+(Math.random()*chambers|0),lies:0,shown:0,hand:[]}))};
     state.online=Net.role==='host';state.players[0].lv=Profile.level(Profile.get().xp).L;
     if(Net.role==='host'){
@@ -1899,20 +1928,25 @@ const Game={
     const lied=l.cards.some(c=>!ok(c,s.target)),loser=lied?l.by:i,p=s.players[loser];
     who.shown++;if(lied)who.lies++;
     s.st[i][lied?'callOk':'callBad']++;if(lied)s.st[l.by].caught++;
-    try{Audio_.play(lied?'success':'fail')}catch{}
-    announce(lied?'It was a lie':'It was the truth',true);
     s.msg=`${s.players[i].name} calls LIAR on ${who.name}!`;s.reveal=0;s.flipped=0;
     Net.fx('callout',`${s.players[i].name}: LIAR!`,who.name);UI.table();UI.hand();
-    for(let k=1;k<=l.cards.length;k++){if(!await wait(800,s))return;s.reveal=k;UI.table()}
-    if(!await wait(900,s))return;
+    if(!await wait(1000,s))return;
+    Net.fx('suspense',2100);                       /* heartbeat: nobody knows yet */
+    if(!await wait(2200,s))return;
+    for(let k=1;k<=l.cards.length;k++){if(!await wait(k===l.cards.length&&k>1?1100:700,s))return;s.reveal=k;UI.table()}
+    if(!await wait(700,s))return;
+    Net.fx('verdict',lied,l.cards.map(c=>c.rank),l.cards.length,s.target,who.name,s.players[i].name,Math.random()*16|0);   /* replay + taunt */
+    if(!await wait(3200,s))return;
     s.msg=`${lied?'It was a lie.':'It was the truth.'} ${p.name} pulls the trigger…`;UI.table();
-    if(!await wait(900,s))return;
-    Net.fx('aim',p.name,p.shots);
-    if(!await wait(1700,s))return;
+    if(!await wait(700,s))return;
+    s.aimLock=true;
+    Net.fx('aim',p.name,p.shots,s.chambers||6);
+    if(!await this.trigger(s,loser))return;
     p.shots++;const bang=p.shots>=p.bullet;
     if(bang){p.alive=false;p.hand=[];s.out.push({seat:loser,round:s.no})}
     s.msg=bang?`Bang. ${p.name} is out.`:`Click. ${p.name} survives.`;
     Net.fx('result',bang,s.msg);
+    s.aimLock=false;if(bang)this.ghostPayout(s,loser);
     const aliveAi=s.players.map((p,idx)=>idx).filter(idx=>idx&&s.players[idx].alive&&!s.players[idx].remote&&!s.players[idx].human);
     if(aliveAi.length)Net.emote(pick(aliveAi),pick(Emotes.reactions));
     if(!await wait(1800,s))return;
@@ -1923,11 +1957,48 @@ const Game={
     if(alive.length>1)return this.round(loser);
     s.final=this.summary();Net.over(s.final);this.aiGG();
   },
+  /* Resolves true when the trigger was pulled (human held the button, or a timer for CPUs / absent players). */
+  trigger(s,loser){
+    const p=s.players[loser];
+    return new Promise(res=>{
+      let done=false;const fin=()=>{if(done)return;done=true;s.pull=null;res(state===s)};
+      if(p.human&&!p.away){
+        if(loser===0)FX.hold(fin);
+        else{const g=Net.conns.find(x=>x.seat===loser&&x.c&&x.c.open&&!x.gone);if(g){s.pull={seat:loser,fin};tx(g,{t:'trigger'})}else setTimeout(fin,2300)}
+        setTimeout(fin,12000);     /* never stall the table */
+      }else setTimeout(fin,2400);
+    });
+  },
+  ghostPayout(s,loser){
+    const hit=[];
+    s.players.forEach((q,gi)=>{if(gi===loser||q.alive||!q.human)return;if(s.guess[gi]===loser){s.st[gi].ghost=(s.st[gi].ghost|0)+1;hit.push(gi)}});
+    s.guess={};
+    hit.forEach(gi=>{
+      if(gi===0){toast(emoT('👻 猜中了！+1','👻 Called it! +1'),'success');return}
+      const g=Net.conns.find(x=>x.seat===gi);if(g)tx(g,{t:'ghost',hits:s.st[gi].ghost})
+    });
+    if(hit.length)Net.fx('ghostwin',hit.map(gi=>s.players[gi].name).join(' & '));
+  },
+  ghostGuess(seat,target,g){
+    const s=state,me=s&&s.players[seat],bad=m=>{if(g)tx(g,{t:'err',msg:m});else toast(m,'error')};
+    if(!s||s.final||!me||me.alive||!me.human)return;
+    if(!Number.isInteger(target)||target===seat||!s.players[target]||!s.players[target].alive)return bad(emoT('這個人已經出局了','That player is already out'));
+    if(s.aimLock)return bad(emoT('扳機已經在扣了，來不及改','Too late, the trigger is being pulled'));
+    s.guess[seat]=target;
+    if(seat===0){UI.ghost();toast(emoT(`🎯 你猜 ${s.players[target].name} 是下一個出局`,`🎯 You picked ${s.players[target].name} to go next`),'success')}
+  },
+  ghostBoo(seat,target,g){
+    const s=state,me=s&&s.players[seat],bad=m=>{if(g)tx(g,{t:'err',msg:m});else toast(m,'error')};
+    if(!s||s.final||!me||me.alive||!me.human)return;
+    if(!Number.isInteger(target)||target===seat||!s.players[target]||!s.players[target].alive)return;
+    const now=Date.now();if(now-(s.booAt[seat]||0)<4000)return bad(emoT('幽靈要休息一下（4 秒）','The ghost needs a breather (4s)'));
+    s.booAt[seat]=now;Net.fx('boo',me.name,s.players[target].name);
+  },
   summary(){
     const s=state,P=s.players,win=P.findIndex(p=>p.alive),order=[win,...s.out.map(o=>o.seat).reverse()],rank=[],outR=[];
     order.forEach((seat,r)=>rank[seat]=r+1);s.out.forEach(o=>outR[o.seat]=o.round);
     return{gid:s.gid,rounds:s.no,diff:s.difficulty,chambers:s.chambers||6,dur:Math.max(0,Math.round((Date.now()-s.t0)/1000)),outs:s.out.length,mode:s.online?'host':'solo',
-      players:P.map((p,i)=>({name:p.name,look:p.look,human:!!p.human,lv:p.lv|0,alive:p.alive,rank:rank[i]||P.length,out:outR[i]|0,shots:p.shots,pid:i===0?Profile.pid():(p.pid||''),...s.st[i]}))};
+      players:P.map((p,i)=>({name:p.name,look:p.look,human:!!p.human,lv:p.lv|0,alive:p.alive,rank:rank[i]||P.length,out:outR[i]|0,shots:p.shots,truth:Math.max(0,(p.shown|0)-(p.lies|0)),pid:i===0?Profile.pid():(p.pid||''),...s.st[i]}))};
   },
   aiGG(){
     const s=state,ai=s.players.map((p,i)=>i).filter(i=>i&&!s.players[i].human);if(!ai.length)return;
@@ -1988,6 +2059,7 @@ const UI={
     document.querySelectorAll('[data-n]').forEach(e=>e.textContent=s.players[e.dataset.n].name);
     document.querySelectorAll('.badge.ko').forEach(b=>burst(b));
     s.players.forEach((_,i)=>{if(ko(i))bubble(i,'💀');else if(hurt(i))bubble(i,'😰')});
+    this.ghost();
   },
   hand(){
     const cards=state.players[0].hand,key=cards.map(c=>c.id).join(),el=$('hand');
@@ -2006,7 +2078,22 @@ const UI={
     }
     this.update();
   },
+  /* Ghost mode: eliminated players can haunt others and guess who goes next. */
+  ghost(){
+    const el=$('ghostbar');if(!el||!state)return;const s=state;
+    const on=!!s.players&&!s.spec&&!s.final&&!!s.players[0]&&!s.players[0].alive;
+    el.hidden=!on;document.querySelector('.me-area').classList.toggle('ghost',on);
+    if(Net._gk!==s.gid){Net._gk=s.gid;Net.ghostPick=-1;Net.ghostHits=0}
+    if(!on){el.dataset.sig='';return}
+    const guest=Net.role==='guest',gp=guest?Net.ghostPick:(s.guess&&s.guess[0]),hits=guest?(Net.ghostHits|0):((s.st&&s.st[0]&&s.st[0].ghost)|0);
+    const alive=s.players.map((_,i)=>i).filter(i=>i&&s.players[i].alive),sig=[s.gid,alive.join(),gp,hits,emoLang()].join('/');
+    if(el.dataset.sig===sig)return;el.dataset.sig=sig;
+    el.innerHTML=`<div class="gh-t">👻 ${emoT('幽靈模式','Ghost mode')} <small>${emoT('🎯 猜下一個出局的人，猜中 +1　👻 嚇他一下','🎯 guess who is out next (+1 if right) · 👻 haunt someone')}</small></div>
+      <div class="gh-row">${alive.map(i=>`<div class="gh-c${gp===i?' sel':''}"><span class="gh-n">${esc(s.players[i].name)}</span><button type="button" class="btn small" data-a="ghguess" data-i="${i}" aria-label="${emoT('猜他','Guess')}" aria-pressed="${gp===i}">🎯</button><button type="button" class="btn small" data-a="ghboo" data-i="${i}" aria-label="${emoT('嚇他','Haunt')}">👻</button></div>`).join('')}</div>
+      <div class="gh-s">${emoT('猜中次數','Correct guesses')}: <b>${hits}</b></div>`;
+  },
   update(){
+    this.ghost();
     const n=state.selected.size;
     document.querySelectorAll('[data-card]').forEach(c=>{
       const on=state.selected.has(+c.dataset.card);
@@ -2139,8 +2226,58 @@ Object.assign(FX,{
     host.append(c);setTimeout(()=>c.remove(),4200);
   },
   intro(no,t){Audio_.play('deal');this.show(`<p class="chip">Round ${+no}</p><div class="card${t==='Queen'?' red':''}">${front(t)}</div><h2>This round: ${t}s</h2>`)},
-  aim(name,k){Audio_.play('spin');const ch=(state&&state.chambers)||6;this.show(`${this.gun(Math.min(k,5))}<h2></h2><p></p>`);$('fx').querySelector('h2').textContent=`${name} pulls the trigger…`;$('fx').querySelector('p').textContent=`Shot ${k+1} of ${ch}`},
-  result(bang,msg){const f=$('fx');if(!f.querySelector('h2'))return;f.className=bang?'bang':'click';f.querySelector('h2').textContent=bang?'BANG!':'Click.';f.querySelector('p').textContent=msg;this.boom(bang)},
+  aim(name,k,ch){
+    Audio_.play('spin');ch=Math.max(1,Math.min(6,ch|0||(state&&state.chambers)||6));k=Math.max(0,Math.min(ch-1,k|0));const rem=ch-k;this._aim=name;
+    this.show(`${this.gun(Math.min(k,5))}<h2></h2><p></p><div class="pips">${Array.from({length:ch},(_,i)=>`<i class="${i<k?'sp':''}"></i>`).join('')}</div><p class="odds"></p>`);
+    const f=$('fx');
+    f.querySelector('h2').textContent=emoT(`${name} 正在扣扳機…`,`${name} pulls the trigger…`);
+    f.querySelector('p').textContent=emoT(`第 ${k+1} 發，共 ${ch} 格`,`Shot ${k+1} of ${ch}`);
+    f.querySelector('.odds').textContent=emoT(`空心＝已確認空膛　剩 ${rem} 格，其中 1 顆子彈　中槍機率 ${Math.round(100/rem)}%`,`Hollow = known empty · ${rem} chamber${rem>1?'s':''} left, 1 loaded · ${Math.round(100/rem)}% chance`);
+    this.heartLoop(true);
+  },
+  result(bang,msg){
+    const f=$('fx');if(!f.querySelector('h2'))return;this.unhold();this.heartLoop(false);
+    const n=this._aim||'';f.className=bang?'bang':'click';
+    f.querySelector('h2').textContent=bang?emoT('砰！','BANG!'):emoT('喀。','Click.');
+    f.querySelector('p').textContent=n?(bang?emoT(`${n} 出局了`,`${n} is out`):emoT(`${n} 活下來了`,`${n} survives`)):msg;
+    const o=f.querySelector('.odds');if(o)o.textContent='';
+    this.boom(bang)
+  },
+  /* slow heartbeat while the trigger is being pulled (everyone hears it) */
+  heartLoop(on){clearInterval(this._hl);this._hl=null;if(on){Audio_.play('beat');this._hl=setInterval(()=>Audio_.play('beat'),900)}},
+  /* the loser has to hold the button down to pull the trigger themselves */
+  hold(done,tries=0){
+    const f=$('fx');
+    if(!f||f.hidden||!f.querySelector('.gun')){if(tries<12)setTimeout(()=>this.hold(done,tries+1),120);return}
+    this.unhold();
+    const C=2*Math.PI*52,DUR=1500,b=document.createElement('button');b.type='button';b.className='hold-btn';
+    b.innerHTML='<svg viewBox="0 0 120 120" class="hold-ring" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rp"/></svg><span></span>';
+    b.lastChild.textContent=emoT('按住扣扳機','HOLD TO PULL');
+    const rp=b.querySelector('.rp');rp.style.strokeDasharray=C;rp.style.strokeDashoffset=C;
+    let t0=0,raf=0,fired=false;
+    const step=now=>{const k=Math.min(1,(now-t0)/DUR);rp.style.strokeDashoffset=C*(1-k);if(k>=1){fired=true;b.classList.remove('on');b.disabled=true;b.lastChild.textContent='…';try{if(navigator.vibrate&&!settings.calm)navigator.vibrate(90)}catch{}done()}else raf=requestAnimationFrame(step)};
+    const start=e=>{if(e&&e.preventDefault)e.preventDefault();if(fired||t0)return;t0=performance.now();b.classList.add('on');raf=requestAnimationFrame(step);try{if(navigator.vibrate&&!settings.calm)navigator.vibrate([30,50,30,50,30,50,30])}catch{}};
+    const stop=()=>{if(fired)return;cancelAnimationFrame(raf);t0=0;rp.style.strokeDashoffset=C;b.classList.remove('on');try{if(navigator.vibrate)navigator.vibrate(0)}catch{}};
+    b.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop));
+    b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)start(e)});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stop()});
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+    b._cancel=()=>cancelAnimationFrame(raf);
+    f.append(b);try{b.focus({preventScroll:true})}catch{}
+    this._hold=b;
+  },
+  unhold(){if(this._hold){try{this._hold._cancel()}catch{}this._hold.remove();this._hold=null}},
+  /* a ghost haunts a player */
+  boo(from,target){
+    Audio_.play('boo');
+    document.querySelectorAll('[data-n]').forEach(e=>{
+      if(e.textContent!==target)return;const bd=e.closest('.badge');if(!bd)return;
+      bd.classList.remove('haunt');void bd.offsetWidth;bd.classList.add('haunt');onAnimEnd(bd,'haunt',1400);
+      if(!settings.calm){const r=bd.getBoundingClientRect(),g=document.createElement('div');g.className='ghost-float';g.textContent='👻';g.style.left=r.left+r.width/2+'px';g.style.top=r.top+'px';document.body.append(g);setTimeout(()=>g.remove(),1700)}
+    });
+    if(state&&state.players&&state.players[0]&&state.players[0].name===target&&!settings.calm){const t=$('table');if(t){t.classList.remove('qs-shake');void t.offsetWidth;t.classList.add('qs-shake');onAnimEnd(t,'qs-shake',600)}try{if(navigator.vibrate)navigator.vibrate([60,40,60])}catch{}}
+    toast(emoT(`👻 ${from} 在嚇 ${target}`,`👻 ${from} haunts ${target}`),'');
+  },
+  ghostwin(names){toast(emoT(`👻 ${names} 猜中了下一個出局的人！`,`👻 ${names} called the next elimination!`),'success');Audio_.play('ach')},
   over(sum,rec){
     const me=sum.players[0],spec=!!sum.spec,won=!spec&&me.rank===1,mp=!!Net.role,host=Net.role!=='guest';
     Audio_.play(spec?'ui':won?'win':'lose');
@@ -2149,28 +2286,73 @@ Object.assign(FX,{
       return `<tr class="${you?'me':''}${p.rank===1?' first':''}"><td>${medal[p.rank-1]||p.rank}</td><td class="pn"><span class="mini">${face(p.look)}</span><span>${esc(p.name)}${you?' <small>(you)</small>':''}${p.human?'':' <small>CPU</small>'}</span></td><td>${p.rank===1?'Survived':`Out in round ${p.out}`}</td><td>${p.shots}/${sum.chambers||6}</td><td>${p.bluffOk}</td><td>${p.callOk}</td></tr>`}).join('');
     const tot=k=>sum.players.reduce((a,p)=>a+p[k],0),stat=(k,v)=>`<div class="pcell"><b>${v}</b><span>${k}</span></div>`;
     const xp=rec?`<div class="xpbox"><div class="xprow"><b>+${rec.gain} XP</b><span>Level ${rec.lv.L} · ${Profile.title(rec.lv.L)}</span><span>${rec.streak>1?'🔥 '+rec.streak+' win streak':''}</span></div><div class="xpbar"><i style="width:${rec.lv.pct}%"></i></div>${rec.unlocked.length?`<div class="newach">${rec.unlocked.map(a=>`<span>${a.icon} ${esc(a.name)}</span>`).join('')}</div>`:''}</div>`:'';
+    const AW=[
+      ['bluffOk','🎭',emoT('假話王','Master Bluffer'),v=>emoT(`騙過全場 ${v} 次`,`${v} bluffs got through`)],
+      ['callOk','🕵️',emoT('抓包王','Lie Hunter'),v=>emoT(`抓到說謊 ${v} 次`,`${v} liars caught`)],
+      ['callBad','🤡',emoT('最愛亂喊王','Reckless Caller'),v=>emoT(`亂喊 LIAR ${v} 次，自己吃子彈`,`${v} wrong calls, ate the bullet`)],
+      ['ghost','👻',emoT('預言家','Prophet'),v=>emoT(`幽靈猜中 ${v} 次`,`${v} correct ghost guesses`)],
+      ['truth','😇',emoT('誠實王','Honest Soul'),v=>emoT(`說真話被質疑 ${v} 次`,`${v} true claims challenged`)]
+    ];
+    const awHtml=AW.map(([k,ic,t,d])=>{const mx=Math.max(...sum.players.map(p=>p[k]|0));if(mx<1)return '';const nm=sum.players.filter(p=>(p[k]|0)===mx).map(p=>esc(p.name)).slice(0,2).join(' & ');return `<div class="award"><span class="ai">${ic}</span><div><b>${t}</b><span>${nm} · ${d(mx)}</span></div></div>`}).join('');
+    const awards=awHtml?`<p class="settings-sec">${emoT('本場稱號','Awards')}</p><div class="awards">${awHtml}</div>`:'';
     const react=spec?'':[Emotes.reactions[10],Emotes.reactions[2],Emotes.reactions[0]].map(e=>`<button class="btn small" data-emo="${e}" type="button">${e}</button>`).join('');
     const acts=spec?'<button class="btn" data-a="specqueue" type="button">Request seat next game</button><button class="btn primary" data-a="menu" type="button">Main menu</button>'
-      :host?`<button class="btn primary" data-a="restart" type="button">Play again</button>${Net.role==='host'?'<button class="btn" data-a="backroom" type="button">Back to room</button>':''}<button class="btn" data-a="menu" type="button">Main menu</button>`
-      :'<button id="btn-rematch" class="btn primary" data-a="rematch" type="button">Request rematch</button><button class="btn" data-a="menu" type="button">Main menu</button>';
+      :host?`<button class="btn primary" data-a="restart" type="button">${emoT('再來一局','Play again')}</button>${Net.role==='host'?'<button class="btn" data-a="backroom" type="button">Back to room</button>':''}<button class="btn" data-a="menu" type="button">Main menu</button>`
+      :'<button id="btn-rematch" class="btn primary" data-a="rematch" type="button">'+emoT('再來一局','Rematch')+'</button><button class="btn" data-a="menu" type="button">Main menu</button>';
     UI.modalW(`<h2 class="endt">${spec?'🏁 Game over':won?'🏆 Victory':'💀 Defeat'}</h2><p class="wl">${esc(w.name)} is the last one at the table.</p>
       <table class="rt"><thead><tr><th></th><th>Player</th><th>Status</th><th>Shots</th><th>Bluffs</th><th>Catches</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="fine">Bluffs: lies nobody challenged. Catches: correct challenges.</p>
       <div class="pgrid">${stat('Rounds',sum.rounds)}${stat('Time',fmtTime(sum.dur))}${stat('Eliminations',sum.outs)}${stat('Challenges',tot('callOk')+tot('callBad'))}${stat('Bluffs that worked',tot('bluffOk'))}${stat('Liars caught',tot('callOk'))}</div>
-      ${xp}<div id="rfeed" class="rfeed" aria-live="polite"></div><p class="fine" id="rvote">${mp&&!host?'The host decides when to start the next game.':''}</p>
+      ${awards}
+      ${xp}<div id="rfeed" class="rfeed" aria-live="polite"></div><p class="fine" id="rvote">${mp&&!host?emoT('全員按「再來一局」就會自動開始','Starts automatically when everyone taps Rematch'):''}</p>
       <div class="row reacts">${react}</div><div class="row">${acts}</div>`,true);
     if(!spec)$('dlg').classList.add(won?'win':'lose');
     if(won)this.confetti($('dlg'));
     if(rec&&rec.fresh)setTimeout(()=>Ach.notify(rec.unlocked,rec.levelUp),900);
   }
 });
-const bubble=(i,e)=>{const feed=$('rfeed');if(feed&&state&&state.players[i]){const d=document.createElement('div');d.textContent=`${state.players[i].name}: ${e}`;feed.append(d);while(feed.children.length>5)feed.firstChild.remove()}const el=document.querySelector(`[data-n="${i}"]`);if(!el||!$('screen-game').classList.contains('active'))return;const r=el.closest('.badge').getBoundingClientRect(),b=document.createElement('div');b.className='emo';b.textContent=e;document.body.append(b);
+const ghostText=(i,t)=>state&&state.players&&state.players[i]&&!state.players[i].alive?'👻 '+t:t;
+const bubble=(i,e)=>{const feed=$('rfeed');if(feed&&state&&state.players[i]){const d=document.createElement('div');d.textContent=`${state.players[i].name}: ${e}`;feed.append(d);while(feed.children.length>5)feed.firstChild.remove()}const el=document.querySelector(`[data-n="${i}"]`);if(!el||!$('screen-game').classList.contains('active'))return;const r=el.closest('.badge').getBoundingClientRect(),b=document.createElement('div');b.className='emo'+(String(e).startsWith('👻 ')?' ghost':'');b.textContent=e;document.body.append(b);
 const w=b.offsetWidth,h=b.offsetHeight,m=8,cx=r.left+r.width/2;
 b.style.left=Math.max(w/2+m,Math.min(innerWidth-w/2-m,cx))+'px';
 b.style.top=Math.max(h/2+m,Math.min(innerHeight-h/2-m,i?r.bottom+10:r.top-20))+'px';
 setTimeout(()=>b.remove(),2200)};
 const tx=(g,m)=>{try{if(g.c&&g.c.open){g.c.send(m);return true}}catch{}return false};
-const FXARGS={intro:a=>[Math.max(1,a[0]|0),['King','Queen','Ace'].includes(a[1])?a[1]:'King'],aim:a=>[cleanName(a[0],20),Math.max(0,Math.min(5,a[1]|0))],result:a=>[!!a[0],cleanName(a[1],80)],hide:()=>[],callout:a=>[cleanName(a[0],60),cleanName(a[1],20)]};
+const VERDICT_TAUNTS={
+  zh:{caught:['🤥 說謊精被抓到','😂 抓到你了','🗑️ 爛透的虛張聲勢','👀 我就知道','🤡 笑死','📉 差距太大了'],
+      honest:['😏 誠實是會傳染的','🤡 亂喊的人先上','🥱 這也要喊？','💅 就這？','🫡 自己扣扳機吧']},
+  en:{caught:['🤥 Liar spotted','😂 Got you','🗑️ Trash bluff','👀 Saw that coming','🤡 Cope','📉 Diff'],
+      honest:['😏 Honesty pays','🤡 Wrong call, clown','🥱 You really called that?','💅 Ratio','🫡 Eat it']}
+};
+const RANK_ZH={King:'國王',Queen:'皇后',Ace:'王牌',Joker:'鬼牌'};
+Object.assign(FX,{
+  /* heartbeat that speeds up before the reveal */
+  suspense(ms){
+    ms=Math.max(600,Math.min(3500,ms|0||2000));
+    const t=$('table'),old=document.querySelector('.susp');if(old)old.remove();
+    const o=document.createElement('div');o.className='susp';o.innerHTML='<b></b>';o.firstChild.textContent=emoT('翻牌中…','Revealing…');document.body.append(o);
+    if(!settings.calm&&t){t.classList.add('suspense');setTimeout(()=>t.classList.remove('suspense'),ms+80)}
+    [0,.3,.52,.68,.8,.9].forEach(f=>setTimeout(()=>{Audio_.play('beat');try{if(!settings.calm&&navigator.vibrate)navigator.vibrate([35,60,25])}catch{}},f*ms));
+    setTimeout(()=>o.remove(),ms);
+  },
+  /* replay of what was really played, with an automatic taunt */
+  verdict(lied,ranks,n,target,who,caller,ti){
+    const lang=emoLang(),tn=r=>lang==='zh'?(RANK_ZH[r]||r):r,pool=VERDICT_TAUNTS[lang][lied?'caught':'honest'],taunt=pool[(ti|0)%pool.length];
+    Audio_.play(lied?'success':'fail');announce(lied?'It was a lie':'It was the truth',true);
+    const good=r=>r===target||r==='Joker';
+    this.show(`<p class="chip"></p><div class="rv-row">${ranks.map(r=>`<div class="card${r==='Queen'?' red':''} rv-${good(r)?'good':'bad'}">${front(r)}</div>`).join('')}</div><h2></h2><p class="rv-claim"></p><p class="rv-taunt"></p>`);
+    const f=$('fx');f.classList.add(lied?'caught':'honest');
+    f.querySelector('.chip').textContent=emoT('回放','Replay');
+    f.querySelector('h2').textContent=lied?emoT('說謊！被抓到了','Caught lying!'):emoT('是真話！','It was the truth!');
+    f.querySelector('.rv-claim').textContent=lang==='zh'?`${who} 聲稱出了 ${n} 張${tn(target)}，${caller} 喊了 LIAR`:`${who} claimed ${n} ${target}${n>1?'s':''}; ${caller} called LIAR`;
+    f.querySelector('.rv-taunt').textContent=taunt;
+    setTimeout(()=>speakEmote(taunt),500);
+  }
+});
+const FXARGS={intro:a=>[Math.max(1,a[0]|0),['King','Queen','Ace'].includes(a[1])?a[1]:'King'],aim:a=>[cleanName(a[0],20),Math.max(0,Math.min(5,a[1]|0)),Math.max(1,Math.min(6,a[2]|0||6))],
+  boo:a=>[cleanName(a[0],20),cleanName(a[1],20)],ghostwin:a=>[cleanName(a[0],44)],result:a=>[!!a[0],cleanName(a[1],80)],hide:()=>[],callout:a=>[cleanName(a[0],60),cleanName(a[1],20)],
+  suspense:a=>[Math.max(600,Math.min(3500,a[0]|0||2000))],
+  verdict:a=>[!!a[0],(Array.isArray(a[1])?a[1]:[]).slice(0,3).map(r=>['King','Queen','Ace','Joker'].includes(r)?r:'King'),Math.max(1,Math.min(3,a[2]|0||1)),['King','Queen','Ace'].includes(a[3])?a[3]:'King',cleanName(a[4],20),cleanName(a[5],20),Math.max(0,Math.min(63,a[6]|0))]};
 /* AUTHORITY MODEL (Stage 1)
  * The host browser is the temporary authority: it validates plays, deals cards,
  * and broadcasts state. Guests send intents only and render host-confirmed state.
@@ -2429,7 +2611,12 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
       case 'ready':if(this.inLobby){g.ready=!!m.v;this.lobby()}return;
       case 'resync':if(s&&!this.inLobby&&now-g.rs>1500){g.rs=now;this.sync(false,true,g)}return;
       case 'emote':if(s&&!this.inLobby&&g.seat)this.emote(g.seat,m.e);return;
-      case 'rematch':if(s&&s.final&&g.seat&&!g.rematch){g.rematch=true;toast(`${g.name} wants a rematch.`,'success');this.rematchUI()}return;
+      case 'rematch':if(s&&s.final&&g.seat&&!g.rematch){g.rematch=true;toast(emoT(`${g.name} 想再來一局`,`${g.name} wants a rematch.`),'success');this.rematchUI();this.rematchAuto()}return;
+      case 'pull':if(s&&s.pull&&s.pull.seat===g.seat)s.pull.fin();return;
+      case 'guess':case 'boo':{
+        if(!s||this.inLobby||!g.seat||!Number.isInteger(m.i))return;
+        const n=s.players.length,abs=((m.i|0)+g.seat)%n;
+        if(m.t==='guess')Game.ghostGuess(g.seat,abs,g);else Game.ghostBoo(g.seat,abs,g);return}
       case 'play':case 'liar':break;
       default:return;
     }
@@ -2470,8 +2657,25 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
     if(this.role==='host')[...this.conns,...this.specs].forEach(g=>{if(g.spec||g.seat)this.sendOver(g)});
     FX.over(sum,Profile.record(sum));this.rematchUI();
   },
-  rematchUI(){const el=$('rvote');if(!el||this.role!=='host')return;const hs=this.conns.filter(g=>g.seat&&g.c&&!g.gone);el.textContent=hs.length?`Rematch requests: ${hs.filter(g=>g.rematch).length}/${hs.length}`:''},
-  rematch(){if(this.role!=='guest')return;if(!this.host||!this.host.open||this.retrying){toast('Not connected to the host.','error');return}this.host.send({t:'rematch'});const b=$('btn-rematch');if(b){b.disabled=true;b.textContent='Rematch requested ✓'}},
+  rematchUI(){
+    const el=$('rvote');if(!el||this.role!=='host')return;
+    const hs=this.conns.filter(g=>g.seat&&g.c&&!g.gone),a=hs.filter(g=>g.rematch).length;
+    el.textContent=hs.length?emoT(`想再來一局：${a}/${hs.length}（全員按下會自動開始）`,`Rematch requests: ${a}/${hs.length} (starts automatically when everyone agrees)`):'';
+    const b=document.querySelector('#dlg [data-a="restart"]');if(b&&hs.length)b.textContent=emoT(`再來一局（${a}/${hs.length}）`,`Play again (${a}/${hs.length})`);
+  },
+  /* everyone at the table tapped Rematch: start the next game by itself after a short countdown */
+  rematchAuto(){
+    const s=state;if(this.role!=='host'||!s||!s.final||this._rmT)return;
+    const hs=this.conns.filter(g=>g.seat&&g.c&&g.c.open&&!g.gone&&!g.away);
+    if(!hs.length||!hs.every(g=>g.rematch))return;
+    let n=3;toast(emoT(`全員同意，${n} 秒後開始下一局…`,`Everyone agreed. Next game in ${n}s…`),'success');
+    this._rmT=setInterval(()=>{
+      if(state!==s||!s.final){clearInterval(this._rmT);this._rmT=null;return}
+      n--;if(n<=0){clearInterval(this._rmT);this._rmT=null;actions.restart()}
+      else toast(emoT(`${n}…`,`${n}…`),'success');
+    },1000);
+  },
+  rematch(){if(this.role!=='guest')return;if(!this.host||!this.host.open||this.retrying){toast('Not connected to the host.','error');return}this.host.send({t:'rematch'});const b=$('btn-rematch');if(b){b.disabled=true;b.textContent=emoT('已要求再來一局 ✓','Rematch requested ✓')}},
   backroom(){
     if(this.role!=='host'||this.inLobby||!state||!state.final)return;
     this.conns=this.conns.filter(g=>g.c&&g.c.open&&!g.gone);
@@ -2575,7 +2779,9 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
         if(!state||!(m.seq>this.lastSeq))return;const sum=cleanSum(m.sum);if(!sum)return;
         this.lastSeq=m.seq;this.overGid=sum.gid;if(this.spec)sum.spec=true;
         FX.over(sum,sum.spec?null:Profile.record(sum));return}
-      case 'emote':if(Emotes.isValid(m.e)&&Number.isInteger(m.seat)&&m.seat>=0&&m.seat<8){const t=cleanEmote(m.e);bubble(m.seat,t);speakEmote(t)}return;
+      case 'trigger':FX.hold(()=>{if(Net.host&&Net.host.open)Net.host.send({t:'pull'})});return;
+      case 'ghost':this.ghostHits=Math.max(0,Math.min(99,m.hits|0));toast(emoT('👻 猜中了！+1','👻 Called it! +1'),'success');UI.ghost();return;
+      case 'emote':if(Emotes.isValid(m.e)&&Number.isInteger(m.seat)&&m.seat>=0&&m.seat<8){const t=cleanEmote(m.e);bubble(m.seat,ghostText(m.seat,t));speakEmote(t)}return;
       case 'chat':if(typeof m.line==='string')toast(cleanName(m.line,140),'');return;
       case 'lobby':{
         if(!Array.isArray(m.seats)||!(m.seq>this.lastSeq))return;
@@ -2605,7 +2811,7 @@ const Net={role:null,peer:null,host:null,conns:[],code:'',inLobby:false,gen:0,se
     }
   },
   emote(k,e){
-    e=cleanEmote(e);if(!state||!Emotes.isValid(e)||Date.now()-(emoAt[k]||0)<1500)return;emoAt[k]=Date.now();bubble(k,e);speakEmote(e);
+    e=cleanEmote(e);if(!state||!Emotes.isValid(e)||Date.now()-(emoAt[k]||0)<1500)return;emoAt[k]=Date.now();bubble(k,ghostText(k,e));speakEmote(e);
     if(this.role==='guest'){if(k===0&&this.host&&this.host.open)this.host.send({t:'emote',e})}
     else{
       const n=(state&&state.players&&state.players.length)||4;
@@ -2807,6 +3013,8 @@ const actions={
     if(!r.ok){toast(r.msg||'Could not add.','error');return}
     toast('Emote saved.','success');Emotes.renderPicker();
   },
+  ghguess:t=>{const i=+t.dataset.i;if(Net.role==='guest'){if(!Net.host||!Net.host.open)return;Net.ghostPick=i;Net.host.send({t:'guess',i});UI.ghost();toast(emoT('🎯 已送出猜測','🎯 Guess sent'),'success')}else Game.ghostGuess(0,i)},
+  ghboo:t=>{const i=+t.dataset.i,now=Date.now();if(now-(Net._booAt||0)<1500)return;Net._booAt=now;if(Net.role==='guest'){if(!Net.host||!Net.host.open)return;Net.host.send({t:'boo',i})}else Game.ghostBoo(0,i)},
   emodel:(t)=>{
     const e=t&&t.dataset&&t.dataset.e;if(!e)return;
     Emotes.remove(e);toast('Removed.','success');Emotes.renderPicker();
