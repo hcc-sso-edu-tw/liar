@@ -2916,7 +2916,7 @@ document.addEventListener('keydown',e=>{
 $('name-input').value=settings.name;$('name-input').oninput=e=>{settings.name=e.target.value;Store.set('settings',settings)};
 UI.prefs();
 for(let i=0;i<110;i++){const z=Math.random(),e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*80}%;width:${1+z*2.2}px;height:${1+z*2.2}px;animation-delay:${Math.random()*5}s`;$('menu-stars').append(e)}
-const invite=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);if(invite){actions.joinbox();$('code').value=invite}
+const invite=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);if(invite){actions.joinbox();$('code').value=invite;$('code').dispatchEvent(new Event('input'))}
 Net.setConn('');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Net.role==='guest'&&Net.joined&&!Net.retrying)Net.probe()});
 window.addEventListener('beforeunload',e=>{
